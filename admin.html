@@ -23,8 +23,21 @@ h2{font:700 24px "Reem Kufi",sans-serif;margin:18px 0 10px}
 .btn.red{background:#b3261e}
 .btn:disabled{opacity:.5}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.tabs{display:flex;gap:8px;margin:8px 0 4px}
-.tabs button{flex:1}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 4px}
+.tabs button{flex:1 1 140px;padding:0 10px}
+.cfg h3{font:700 19px "Reem Kufi",sans-serif;margin:22px 0 4px;color:var(--wine)}
+.lrow{display:flex;gap:8px;align-items:flex-start;background:#fbf7f2;border:1px solid var(--line);border-radius:12px;padding:10px;margin-top:8px}
+.lrow .grow{flex:1;display:grid;gap:8px}
+.lrow .ctl{display:flex;flex-direction:column;gap:6px}
+.lrow .ctl button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font-size:16px}
+.lrow input,.lrow select,.lrow textarea{min-height:44px}
+.add{margin-top:8px;min-height:44px;padding:0 14px;border-radius:10px;border:1.5px dashed var(--wine);background:transparent;color:var(--wine);font:700 15px Tajawal,sans-serif;cursor:pointer}
+.chk{display:flex;align-items:center;gap:10px;font-weight:500;margin:8px 0}
+.chk input{width:24px;height:24px;min-height:0}
+.savebar{position:sticky;bottom:12px;margin-top:20px;display:flex;justify-content:center}
+.savebar .btn{box-shadow:0 6px 20px #0003;min-width:220px}
+.heroPrev{width:100%;max-width:360px;border-radius:12px;display:block;margin-top:8px}
+input[type=color]{width:56px;height:44px;padding:2px;flex:none}
 .tabs button[aria-pressed=false]{background:#fff;color:var(--wine);border:1.5px solid var(--line)}
 .item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
 .item img{width:96px;height:72px;object-fit:cover;border-radius:10px;flex:none;background:#eee}
@@ -58,22 +71,22 @@ ol{padding-inline-start:20px}
 <section id="login" hidden>
   <h2>دخول صاحب المحل</h2>
   <div class="box" id="pwBox">
-    <label for="lPhone">رقم الموبايل</label>
+    <label for="lPhone">رقم الهاتف</label>
     <input id="lPhone" type="tel" inputmode="numeric" autocomplete="username" placeholder="09xxxxxxxx">
     <label for="lPass">كلمة السر</label>
     <input id="lPass" type="password" autocomplete="current-password">
     <div class="row"><button class="btn" id="pwLogin">دخول</button></div>
-    <p class="hint" id="noAcc" hidden>لسا ما في حساب. أول مرة لازم تفوت بالمفتاح من تحت، وبعدين بتعمل رقم وكلمة سر من "معلومات المحل".</p>
+    <p class="hint" id="noAcc" hidden>لا يوجد حساب بعد. في المرة الأولى ادخل بالمفتاح من الأسفل، ثم أنشئ رقمًا وكلمة سر من "معلومات المحل".</p>
   </div>
   <details style="margin-top:16px" id="tokDet">
-    <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">دخول بمفتاح GitHub (أول مرة بس)</summary>
+    <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">دخول بمفتاح GitHub (للمرة الأولى فقط)</summary>
     <div class="box">
       <ol>
         <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة إنشاء مفتاح</a>.</li>
-        <li>بخانة Token name اكتب <b>amal</b>، وبـ Expiration اختار <b>No expiration</b> أو أطول مدة.</li>
-        <li>تحت Repository access اختار <b>Only select repositories</b> وحدد <b>amal-furniture</b>.</li>
-        <li>تحت Permissions كبس <b>Add permissions</b> واختار <b>Contents</b>، وخليه <b>Read and write</b>.</li>
-        <li>كبس <b>Generate token</b> وانسخ المفتاح والصقه هون.</li>
+        <li>في خانة Token name اكتب <b>amal</b>، وفي Expiration اختر <b>No expiration</b> أو أطول مدة.</li>
+        <li>تحت Repository access اختر <b>Only select repositories</b> وحدد <b>amal-furniture</b>.</li>
+        <li>تحت Permissions اضغط <b>Add permissions</b> واختر <b>Contents</b>، واجعله <b>Read and write</b>.</li>
+        <li>اضغط <b>Generate token</b> ثم انسخ المفتاح والصقه هنا.</li>
       </ol>
       <label for="tok">المفتاح</label>
       <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
@@ -85,7 +98,10 @@ ol{padding-inline-start:20px}
 <section id="app" hidden>
   <div class="tabs">
     <button class="btn" data-t="list" aria-pressed="true">الموديلات</button>
-    <button class="btn" data-t="settings" aria-pressed="false">معلومات المحل</button>
+    <button class="btn" data-t="content" aria-pressed="false">محتوى الموقع</button>
+    <button class="btn" data-t="orderCfg" aria-pressed="false">فصّل طقمك</button>
+    <button class="btn" data-t="contactCfg" aria-pressed="false">التواصل والروابط</button>
+    <button class="btn" data-t="settings" aria-pressed="false">الحساب</button>
   </div>
 
   <div id="list">
@@ -105,17 +121,18 @@ ol{padding-inline-start:20px}
       <select id="fCat"></select>
       <label for="fD">الوصف</label>
       <textarea id="fD" placeholder="القماش، المقاسات، الألوان المتوفرة…"></textarea>
-      <label>الصور <span class="hint">(أول صورة هي الرئيسية، واللوغو بينحط لحاله)</span></label>
+      <label>الصور <span class="hint">(الصورة الأولى هي الرئيسية، ويُضاف الشعار تلقائيًا)</span></label>
       <div class="imgs" id="fImgs"></div>
       <input id="fFiles" type="file" accept="image/*" multiple hidden>
       <label for="fVideo">رابط فيديو (يوتيوب، فيسبوك، تيك توك)</label>
       <input id="fVideo" type="url" placeholder="https://...">
-      <label>أو فيديو من جهازك <span class="hint">(قصير، أقل من 25 ميغا)</span></label>
+      <label>أو فيديو من جهازك <span class="hint">(قصير، أقل من 25 ميغابايت)</span></label>
       <div class="row" style="margin-top:0;align-items:center">
         <button class="btn sec" id="vidPick" type="button">اختر فيديو</button>
         <span id="vidName" class="hint"></span>
-        <button class="btn sec" id="vidDel" type="button" hidden>شيل الفيديو</button>
+        <button class="btn sec" id="vidDel" type="button" hidden>أزل الفيديو</button>
       </div>
+      <input id="heroFile" type="file" accept="image/*" hidden>
       <input id="fVid" type="file" accept="video/mp4,video/webm,video/*" hidden>
       <div class="row">
         <button class="btn" id="saveBtn">حفظ ونشر</button>
@@ -124,40 +141,36 @@ ol{padding-inline-start:20px}
     </div>
   </div>
 
+  <div id="content" class="cfg" hidden><div id="contentBody"></div><div class="savebar"><button class="btn" data-save>حفظ ونشر</button></div></div>
+  <div id="orderCfg" class="cfg" hidden><div id="orderBody"></div><div class="savebar"><button class="btn" data-save>حفظ ونشر</button></div></div>
+  <div id="contactCfg" class="cfg" hidden><div id="contactBody"></div><div class="savebar"><button class="btn" data-save>حفظ ونشر</button></div></div>
   <div id="settings" hidden>
-    <h2>معلومات المحل</h2>
-    <div class="box">
-      <label for="sPhone">رقم الواتساب مع رمز الدولة</label>
-      <input id="sPhone" type="tel" inputmode="numeric" placeholder="963959219308">
-      <label for="sAddr">العنوان</label>
-      <input id="sAddr" type="text">
-      <label for="sHours">أوقات الدوام</label>
-      <input id="sHours" type="text">
-      <div class="row"><button class="btn" id="sSave">حفظ</button></div>
-    </div>
     <h2>حساب الدخول</h2>
     <div class="box">
       <p style="margin-top:0" id="accState" class="hint"></p>
-      <label for="aPhone">رقم الموبايل</label>
+      <label for="aPhone">رقم الهاتف</label>
       <input id="aPhone" type="tel" inputmode="numeric" autocomplete="username" placeholder="09xxxxxxxx">
-      <label for="aPass">كلمة سر جديدة <span class="hint">(12 خانة على الأقل، أحرف وأرقام، ولا تستعملها بأي مكان تاني)</span></label>
+      <label for="aPass">كلمة سر جديدة <span class="hint">(12 خانة على الأقل، أحرف وأرقام، ولا تستخدمها في أي مكان آخر)</span></label>
       <input id="aPass" type="password" autocomplete="new-password">
       <label for="aPass2">أعد كلمة السر</label>
       <input id="aPass2" type="password" autocomplete="new-password">
       <div class="row"><button class="btn" id="aSave">حفظ الحساب</button></div>
     </div>
-    <div class="row" style="margin-top:30px"><button class="btn sec" id="logout">تسجيل الخروج من هالجهاز</button></div>
+    <div class="row" style="margin-top:30px"><button class="btn sec" id="logout">تسجيل الخروج من هذا الجهاز</button></div>
   </div>
 </section>
 
 </main>
 <div id="msg" role="status"></div>
 
+<script src="defaults.js"></script>
 <script>
 {
 const OWNER = "TheProgrammerOmarAl-Shami", REPO = "amal-furniture", BRANCH = "main";
 const API = `https://api.github.com/repos/${OWNER}/${REPO}/contents/`;
-const cats = [{id:"kanab",name:"كنب"},{id:"sofa",name:"صوفايات"},{id:"corner",name:"طقم زاوية"},{id:"tarr",name:"طقم طراريح"}];
+const DEF = window.AMAL_DEFAULTS || {};
+let C = JSON.parse(JSON.stringify(DEF)), cSha = null;
+const cats = () => C.categories || [];
 const $ = id => document.getElementById(id);
 const esc = t => String(t??"").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let TOKEN = ""; try { TOKEN = localStorage.getItem("amal-token") || ""; } catch(e) {}
@@ -206,7 +219,7 @@ async function withLogo(file){
   const c = document.createElement("canvas"); c.width=W; c.height=H;
   const x = c.getContext("2d"); x.drawImage(bmp,0,0,W,H);
   const s = Math.max(Math.round(W*0.045), 22), pad = s*0.5, ic = s*1.6, gap = s*0.4;
-  const phone = String(settings.phone||"963959219308").replace(/\D/g,"");
+  const phone = String((C.contact||{}).phone||"963959219308").replace(/\D/g,"");
   const t1 = "مفروشات الأمل", t2 = "+" + phone.slice(0,3) + " " + phone.slice(3,6) + " " + phone.slice(6,9) + " " + phone.slice(9);
   x.font = `700 ${s}px "Reem Kufi", Tajawal, sans-serif`; const w1 = x.measureText(t1).width;
   x.font = `500 ${Math.round(s*0.55)}px Tajawal, sans-serif`; const w2 = x.measureText(t2).width;
@@ -229,39 +242,39 @@ const blobB64 = b => new Promise((res, rej) => { const f = new FileReader(); f.o
 const stamp = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 
 // ---- عرض ----
-function show(id){ for (const s of ["list","edit","settings"]) $(s).hidden = s !== id; document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === (id==="edit"?"list":id))); scrollTo(0,0); }
+function show(id){ for (const s of ["list","edit","settings","content","orderCfg","contactCfg"]) $(s).hidden = s !== id; document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === (id==="edit"?"list":id))); scrollTo(0,0); }
 function renderList(){
   $("items").innerHTML = products.length ? products.map((p,i) => `<div class="item">
     <img src="${esc(imgSrc((p.img||[])[0]))}" onerror="${fallback}" alt="">
-    <div class="t"><b>${esc(p.name)}</b><span>${esc((cats.find(c=>c.id===p.cat)||{name:""}).name)} · ${(p.img||[]).length} صور${p.video||p.videoFile?" · فيديو":""}</span></div>
-    <div class="a"><button data-a="up" data-i="${i}" aria-label="لفوق" ${i?"":"disabled"}>▲</button><button data-a="edit" data-i="${i}">تعديل</button><button data-a="del" data-i="${i}">حذف</button></div>
-  </div>`).join("") : `<p class="hint">ما في موديلات لسا. كبس "موديل جديد".</p>`;
+    <div class="t"><b>${esc(p.name)}</b><span>${esc((cats().find(c=>c.id===p.cat)||{name:""}).name)} · ${(p.img||[]).length} صور${p.video||p.videoFile?" · فيديو":""}</span></div>
+    <div class="a"><button data-a="up" data-i="${i}" aria-label="إلى الأعلى" ${i?"":"disabled"}>▲</button><button data-a="edit" data-i="${i}">تعديل</button><button data-a="del" data-i="${i}">حذف</button></div>
+  </div>`).join("") : `<p class="hint">لا توجد موديلات بعد. اضغط "موديل جديد".</p>`;
 }
 function renderImgs(){
-  $("fImgs").innerHTML = imgs.map((m,i) => `<div><img src="${esc(m.url || imgSrc(m.path))}" onerror="${m.url?"":fallback}" alt=""><button data-i="${i}" aria-label="شيل الصورة">✕</button>${i===0?'<span class="first">الرئيسية</span>':""}</div>`).join("")
-    + `<div class="pick" id="pickBtn" role="button" tabindex="0">+ أضف صور</div>`;
+  $("fImgs").innerHTML = imgs.map((m,i) => `<div><img src="${esc(m.url || imgSrc(m.path))}" onerror="${m.url?"":fallback}" alt=""><button data-i="${i}" aria-label="أزل الصورة">✕</button>${i===0?'<span class="first">الرئيسية</span>':""}</div>`).join("")
+    + `<div class="pick" id="pickBtn" role="button" tabindex="0">+ أضف صورًا</div>`;
 }
 function renderVid(){
-  $("vidName").textContent = vid ? (vid.file ? vid.file.name : "في فيديو مرفوع") : "";
+  $("vidName").textContent = vid ? (vid.file ? vid.file.name : "يوجد فيديو مرفوع") : "";
   $("vidDel").hidden = !vid;
 }
 function openEdit(i){
   editing = i; const p = i >= 0 ? products[i] : {name:"", cat:"corner", d:"", img:[], video:"", videoFile:""};
   $("editTitle").textContent = i >= 0 ? "تعديل: " + p.name : "موديل جديد";
-  $("fName").value = p.name || ""; $("fCat").value = p.cat || "corner"; $("fD").value = p.d || ""; $("fVideo").value = p.video || "";
+  $("fName").value = p.name || ""; fillCats(); $("fCat").value = p.cat || (cats()[0]||{}).id || ""; $("fD").value = p.d || ""; $("fVideo").value = p.video || "";
   imgs = (p.img||[]).map(path => ({path})); vid = p.videoFile ? {path: p.videoFile} : null;
   renderImgs(); renderVid(); show("edit");
 }
 
 // ---- تحميل ----
 async function load(){
-  toast("عم يحمّل…", 0);
-  const [a, b] = await Promise.all([getJson("products.json"), getJson("settings.json")]);
+  toast("جارٍ التحميل…", 0);
+  const [a, b, c] = await Promise.all([getJson("products.json"), getJson("settings.json"), getJson("site.json")]);
   products = Array.isArray(a.data) ? a.data : []; pSha = a.sha;
-  settings = b.data || {}; sSha = b.sha;
-  $("sPhone").value = settings.phone || ""; $("sAddr").value = settings.address || ""; $("sHours").value = settings.hours || "";
-  renderList(); toast("جاهز", 1200);
-  getJson("auth.json").then(a => { $("accState").textContent = a.data ? "✅ في حساب. لتغيّر الرقم أو كلمة السر عبّي من جديد." : "لسا ما عملت حساب. عبّي رقمك وكلمة سر لتفوت فيهن من أي تليفون."; }).catch(()=>{});
+  C = JSON.parse(JSON.stringify(DEF)); cSha = c.sha;
+  if (c.data) merge(C, c.data); else if (b.data) merge(C.contact, {phone: b.data.phone, address: b.data.address, hours: b.data.hours});
+  renderList(); renderCfg(); toast("جاهز", 1200);
+  getJson("auth.json").then(a => { $("accState").textContent = a.data ? "✅ الحساب موجود. لتغيير الرقم أو كلمة السر املأ الحقول من جديد." : "لم تُنشئ حسابًا بعد. أدخل رقمك وكلمة سر لتدخل بهما من أي هاتف."; }).catch(()=>{});
 }
 async function saveProducts(msg){
   const r = await put("products.json", b64enc(JSON.stringify(products, null, 2) + "\n"), msg, pSha);
@@ -272,58 +285,152 @@ async function start(){
   if (!TOKEN) return;
   try { await load(); }
   catch(e){
-    if (e.status === 401 || e.status === 403 || e.status === 404) { toast("المفتاح ما زبط. تأكد إنو عليه صلاحية Contents: Read and write على amal-furniture.", 7000); try{localStorage.removeItem("amal-token");}catch(_){} TOKEN=""; $("login").hidden=false; $("app").hidden=true; }
-    else toast("ما قدرت اتصل بـ GitHub. تأكد من النت وجرّب كمان مرة.", 6000);
+    if (e.status === 401 || e.status === 403 || e.status === 404) { toast("المفتاح غير صالح. تأكد أن له صلاحية Contents: Read and write على amal-furniture.", 7000); try{localStorage.removeItem("amal-token");}catch(_){} TOKEN=""; $("login").hidden=false; $("app").hidden=true; }
+    else toast("تعذّر الاتصال بـ GitHub. تحقق من الإنترنت وحاول مرة أخرى.", 6000);
   }
 }
+
+// ---- محرّر المحتوى ----
+function merge(base, over){ for (const k in over) { const v = over[k]; if (v && typeof v === "object" && !Array.isArray(v) && base[k] && typeof base[k] === "object" && !Array.isArray(base[k])) merge(base[k], v); else if (v !== undefined && v !== null) base[k] = v; } return base; }
+const getP = path => path.split(".").reduce((o,k) => o == null ? o : o[k], C);
+function setP(path, v){ const ks = path.split("."), last = ks.pop(); const o = ks.reduce((o,k) => o[k] ?? (o[k] = {}), C); o[last] = v; }
+const inp = (path, label, ph, type) => `<label>${label}</label>` + (type === "textarea"
+  ? `<textarea data-b="${path}" placeholder="${esc(ph||"")}">${esc(getP(path))}</textarea>`
+  : `<input data-b="${path}" type="${type||"text"}" value="${esc(getP(path))}" placeholder="${esc(ph||"")}">`);
+const sel = (path, label, opts) => `<label>${label}</label><select data-b="${path}">${opts.map(([v,t]) => `<option value="${v}" ${getP(path)===v?"selected":""}>${t}</option>`).join("")}</select>`;
+const chk = (path, label) => `<label class="chk"><input type="checkbox" data-b="${path}" data-kind="bool" ${getP(path)!==false?"checked":""}>${label}</label>`;
+function list(path, label, rowFn, blank, addLabel){
+  const arr = getP(path) || [];
+  return `<h3>${label}</h3>` + arr.map((it,i) => `<div class="lrow"><div class="grow">${rowFn(path+"."+i, it, i)}</div><div class="ctl"><button type="button" data-act="up" data-p="${path}" data-i="${i}" aria-label="لأعلى" ${i?"":"disabled"}>▲</button><button type="button" data-act="del" data-p="${path}" data-i="${i}" aria-label="حذف">✕</button></div></div>`).join("")
+    + `<button type="button" class="add" data-act="add" data-p="${path}" data-blank='${esc(JSON.stringify(blank))}'>+ ${addLabel||"إضافة"}</button>`;
+}
+const rIn = (path, ph) => `<input data-b="${path}" value="${esc(getP(path))}" placeholder="${esc(ph||"")}">`;
+const SHAPES = [["classic","كنب كلاسيك"],["sofa","صوفا"],["corner","زاوية"],["floor","طراريح أرضية"]];
+const FTYPES = [["category","اختيار القسم (مع المعاينة)"],["colors","اختيار اللون"],["select","قائمة خيارات"],["text","نص قصير"],["number","رقم"],["textarea","نص طويل"]];
+const LTYPES = [["whatsapp","واتساب"],["telegram","تيليغرام"],["facebook","فيسبوك"],["instagram","إنستغرام"],["tiktok","تيك توك"],["youtube","يوتيوب"],["link","رابط آخر"]];
+function renderCfg(){
+  $("contentBody").innerHTML = `<h2>محتوى الموقع</h2><div class="box">
+    ${inp("brand","اسم المحل")}
+    ${sel("theme","الوضع الافتراضي للموقع",[["auto","تلقائي حسب جهاز الزبون"],["light","نهاري"],["dark","ليلي"]])}
+    <p class="hint">يستطيع الزبون أيضًا التبديل بنفسه من زر القمر/الشمس أعلى الموقع.</p>
+    <h3>أقسام الصفحة الظاهرة</h3>
+    ${chk("sections.strip","شريط المزايا الذهبي")}${chk("sections.parade","الشريط المتحرك للكنبات")}${chk("sections.products","الموديلات")}${chk("sections.steps","كيف تطلب؟")}${chk("sections.order","فصّل طقمك")}${chk("sections.contact","تواصل معنا")}
+    <h3>الواجهة (الترحيب)</h3>
+    ${inp("hero.title","العنوان الكبير","","textarea")}${inp("hero.text","النص تحت العنوان","","textarea")}
+    ${inp("hero.btn1","نص الزر الأول")}${inp("hero.btn2","نص زر واتساب")}
+    <label>صورة الواجهة</label>
+    ${C.hero.img ? `<img class="heroPrev" src="${esc(imgSrc(C.hero.img))}" onerror="${fallback}" alt="">` : `<p class="hint">لا توجد صورة.</p>`}
+    <div class="row" style="margin-top:8px"><button type="button" class="btn sec" id="heroPick">تغيير الصورة</button>${C.hero.img?`<button type="button" class="btn sec" data-act="clear" data-p="hero.img">إزالة الصورة</button>`:""}</div>
+    ${list("strip","شريط المزايا", p => rIn(p,"مثلًا: توصيل مجاني"), "", "ميزة جديدة")}
+    ${list("parade","كلمات الشريط المتحرك", p => rIn(p), "", "كلمة جديدة")}
+    <h3>قسم الموديلات</h3>
+    ${inp("products.title","العنوان")}${inp("products.text","النص تحت العنوان")}${inp("products.note","الملاحظة أسفل الموديلات","","textarea")}${inp("products.orderBtn","نص زر الطلب على كل موديل")}${inp("products.allLabel","اسم زر \"الكل\"")}
+    ${list("categories","الأقسام (أنواع المفروشات)", (p,it) => rIn(p+".name","اسم القسم") + `<select data-b="${p}.shape">${SHAPES.map(([v,t]) => `<option value="${v}" ${it.shape===v?"selected":""}>شكل المعاينة: ${t}</option>`).join("")}</select>`, {id:"", name:"", shape:"sofa"}, "قسم جديد")}
+    <h3>قسم "كيف تطلب؟"</h3>
+    ${inp("steps.title","العنوان")}
+    ${list("steps.items","الخطوات", p => rIn(p+".title","عنوان الخطوة") + `<textarea data-b="${p}.text" placeholder="شرح الخطوة">${esc(getP(p+".text"))}</textarea>`, {title:"", text:""}, "خطوة جديدة")}
+    <h3>أسفل الصفحة</h3>
+    ${inp("footer","نص التذييل")}
+  </div>`;
+  $("orderBody").innerHTML = `<h2>فصّل طقمك</h2><div class="box">
+    ${inp("order.title","العنوان")}${inp("order.text","النص تحت العنوان","","textarea")}${inp("order.button","نص زر الإرسال")}${inp("order.intro","أول سطر في رسالة واتساب")}
+    ${list("order.fields","الحقول", (p,it) => rIn(p+".label","اسم الحقل") + `<select data-b="${p}.type" data-re="1">${FTYPES.map(([v,t]) => `<option value="${v}" ${it.type===v?"selected":""}>${t}</option>`).join("")}</select>`
+      + (it.type === "select" ? `<textarea data-b="${p}.options" data-kind="lines" placeholder="كل خيار في سطر">${esc((it.options||[]).join("\n"))}</textarea>` : "")
+      + (["text","number","textarea"].includes(it.type) ? rIn(p+".placeholder","نص توضيحي داخل الحقل (اختياري)") : ""), {label:"", type:"text"}, "حقل جديد")}
+    ${list("order.colors","الألوان", (p,it) => `<div style="display:flex;gap:8px"><input type="color" data-b="${p}.hex" value="${/^#[0-9a-f]{6}$/i.test(it.hex)?it.hex:"#888888"}">${rIn(p+".name","اسم اللون")}</div>`, {name:"", hex:"#888888"}, "لون جديد")}
+  </div>`;
+  $("contactBody").innerHTML = `<h2>التواصل والروابط</h2><div class="box">
+    ${inp("contact.title","عنوان القسم")}
+    ${inp("contact.phone","رقم الواتساب مع رمز الدولة","963959219308","tel")}
+    ${inp("contact.waMsg","الرسالة الجاهزة لزر واتساب العام")}
+    ${inp("contact.address","العنوان")}${inp("contact.hours","أوقات الدوام")}
+    ${list("contact.links","روابط الصفحات (تيليغرام، فيسبوك…)", (p,it) => `<select data-b="${p}.type">${LTYPES.map(([v,t]) => `<option value="${v}" ${it.type===v?"selected":""}>${t}</option>`).join("")}</select>` + rIn(p+".url","https://…") + rIn(p+".label","الاسم الظاهر (اختياري)"), {type:"telegram", url:"", label:""}, "رابط جديد")}
+    <p class="hint">يجب أن يبدأ كل رابط بـ https://</p>
+  </div>`;
+}
+document.querySelector("main").addEventListener("input", e => {
+  const el = e.target, path = el.dataset.b; if (!path) return;
+  let v = el.dataset.kind === "bool" ? el.checked : el.dataset.kind === "lines" ? el.value.split("\n").map(x => x.trim()).filter(Boolean) : el.value;
+  setP(path, v);
+  if (el.dataset.re) { const y = scrollY; renderCfg(); scrollTo(0, y); }
+});
+document.querySelector("main").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b || !b.dataset.p) return;
+  const path = b.dataset.p, act = b.dataset.act;
+  if (act === "clear") { setP(path, ""); }
+  else {
+    const arr = getP(path) || []; const i = +b.dataset.i;
+    if (act === "add") { const blank = JSON.parse(b.dataset.blank); if (path === "categories") blank.id = "c" + Date.now().toString(36); arr.push(blank); setP(path, arr); }
+    if (act === "up" && i > 0) [arr[i-1], arr[i]] = [arr[i], arr[i-1]];
+    if (act === "del") {
+      if (path === "categories" && products.some(p => p.cat === arr[i].id) && b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "!"; toast("في موديلات بهذا القسم. اضغط ✕ مرة أخرى للحذف، وستبقى الموديلات بلا قسم.", 6000); return; }
+      arr.splice(i, 1);
+    }
+  }
+  const y = scrollY; renderCfg(); scrollTo(0, y);
+});
+$("content").addEventListener("click", e => { if (e.target.id === "heroPick") $("heroFile").click(); });
+document.addEventListener("click", async e => {
+  if (!e.target.closest("[data-save]")) return;
+  const b = e.target.closest("[data-save]"); b.disabled = true;
+  try {
+    for (const l of (C.contact.links||[])) if (l.url && !/^https:\/\//.test(l.url)) { toast("الرابط يجب أن يبدأ بـ https:// : " + l.url, 6000); return; }
+    C.contact.phone = String(C.contact.phone||"").replace(/\D/g,"");
+    toast("جارٍ الحفظ…", 0);
+    const cur = await getJson("site.json"); cSha = cur.sha;
+    const r = await put("site.json", b64enc(JSON.stringify(C, null, 2) + "\n"), "تعديل محتوى الموقع", cSha); cSha = r.content.sha;
+    toast("تم ✅ سيظهر على الموقع خلال دقيقة أو دقيقتين", 6000);
+  } catch(err) { toast("لم يُحفظ. تحقق من الإنترنت وحاول مرة أخرى.", 6000); }
+  finally { b.disabled = false; }
+});
 
 // ---- أحداث ----
 $("pwLogin").addEventListener("click", async () => {
   const phone = $("lPhone").value, pass = $("lPass").value;
   if (!normPhone(phone) || !pass) return toast("اكتب الرقم وكلمة السر");
-  const btn = $("pwLogin"); btn.disabled = true; toast("عم يتحقق…", 0);
+  const btn = $("pwLogin"); btn.disabled = true; toast("جارٍ التحقق…", 0);
   try {
     const a = await loadAuth();
-    if (!a || !a.ct) { $("noAcc").hidden = false; return toast("ما في حساب لسا", 4000); }
+    if (!a || !a.ct) { $("noAcc").hidden = false; return toast("لا يوجد حساب بعد", 4000); }
     const key = await deriveKey(phone, pass, fromB64(a.salt), a.iter);
     const tok = td.decode(await crypto.subtle.decrypt({name:"AES-GCM", iv: fromB64(a.iv)}, key, fromB64(a.ct)));
     TOKEN = tok; try { localStorage.setItem("amal-token", tok); } catch(e) {}
     $("lPass").value = ""; start();
-  } catch(e) { toast("الرقم أو كلمة السر غلط", 4000); }
+  } catch(e) { toast("الرقم أو كلمة السر غير صحيحة", 4000); }
   finally { btn.disabled = false; }
 });
 $("aSave").addEventListener("click", async () => {
   const phone = $("aPhone").value, p1 = $("aPass").value, p2 = $("aPass2").value;
-  if (normPhone(phone).length < 8) return toast("اكتب رقم الموبايل كامل");
+  if (normPhone(phone).length < 8) return toast("اكتب رقم الهاتف كاملًا");
   if (p1.length < 12 || !/[A-Za-z\u0600-\u06FF]/.test(p1) || !/\d/.test(p1)) return toast("كلمة السر لازم تكون 12 خانة على الأقل، فيها أحرف وأرقام", 5000);
-  if (/^(.)\1+$/.test(p1) || /1234|abcd|qwer/i.test(p1)) return toast("كلمة السر سهلة كتير، اختار وحدة أصعب", 5000);
-  if (p1 !== p2) return toast("كلمتين السر مو متطابقين");
+  if (/^(.)\1+$/.test(p1) || /1234|abcd|qwer/i.test(p1)) return toast("كلمة السر سهلة جدًا، اختر كلمة أصعب", 5000);
+  if (p1 !== p2) return toast("كلمتا السر غير متطابقتين");
   try {
-    toast("عم يحفظ…", 0);
+    toast("جارٍ الحفظ…", 0);
     const iter = 600000, salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
     const key = await deriveKey(phone, p1, salt, iter);
     const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, te.encode(TOKEN));
     const cur = await getJson("auth.json");
     await put("auth.json", b64enc(JSON.stringify({v:1, iter, salt: toB64(salt), iv: toB64(iv), ct: toB64(ct)}) + "\n"), "تحديث حساب الدخول", cur.sha);
     $("aPass").value = ""; $("aPass2").value = "";
-    $("accState").textContent = "✅ في حساب. فيك تفوت برقمك وكلمة السر من أي جهاز.";
-    toast("تم ✅ جرّب تفوت من موبايلك بعد دقيقتين", 6000);
-  } catch(e) { toast("ما انحفظ. جرّب كمان مرة.", 5000); }
+    $("accState").textContent = "✅ الحساب موجود. يمكنك الدخول برقمك وكلمة السر من أي جهاز.";
+    toast("تم ✅ جرّب الدخول من هاتفك بعد دقيقتين", 6000);
+  } catch(e) { toast("لم يُحفظ. حاول مرة أخرى.", 5000); }
 });
-$("loginBtn").addEventListener("click", () => { const t = $("tok").value.trim(); if (!t) return toast("الصق المفتاح أول"); TOKEN = t; try{localStorage.setItem("amal-token", t);}catch(e){} $("tok").value=""; start(); });
+$("loginBtn").addEventListener("click", () => { const t = $("tok").value.trim(); if (!t) return toast("الصق المفتاح أولًا"); TOKEN = t; try{localStorage.setItem("amal-token", t);}catch(e){} $("tok").value=""; start(); });
 $("logout").addEventListener("click", () => { try{localStorage.removeItem("amal-token");}catch(e){} TOKEN=""; start(); });
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.t); });
-$("fCat").innerHTML = cats.map(c => `<option value="${c.id}">${c.name}</option>`).join("");
+function fillCats(){ $("fCat").innerHTML = cats().map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join(""); }
 $("addBtn").addEventListener("click", () => openEdit(-1));
 $("cancelBtn").addEventListener("click", () => show("list"));
 $("items").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return; const i = +b.dataset.i;
   if (b.dataset.a === "edit") return openEdit(i);
-  if (b.dataset.a === "up" && i > 0) { [products[i-1], products[i]] = [products[i], products[i-1]]; renderList(); try { await saveProducts("ترتيب الموديلات"); toast("انحفظ الترتيب"); } catch(err){ toast("ما انحفظ، حدّث الصفحة وجرّب"); } return; }
+  if (b.dataset.a === "up" && i > 0) { [products[i-1], products[i]] = [products[i], products[i-1]]; renderList(); try { await saveProducts("ترتيب الموديلات"); toast("حُفظ الترتيب"); } catch(err){ toast("لم يُحفظ، حدّث الصفحة وحاول مجددًا"); } return; }
   if (b.dataset.a === "del") {
     if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "متأكد؟"; b.style.background="#b3261e"; b.style.color="#fff"; setTimeout(()=>{ if(b.isConnected){ b.dataset.sure=""; b.textContent="حذف"; b.style.background=""; b.style.color=""; } }, 4000); return; }
     const name = products[i].name; products.splice(i,1); renderList();
-    try { await saveProducts("حذف " + name); toast("انحذف " + name); } catch(err){ toast("ما انحذف، حدّث الصفحة وجرّب"); }
+    try { await saveProducts("حذف " + name); toast("حُذف " + name); } catch(err){ toast("لم يُحذف، حدّث الصفحة وحاول مجددًا"); }
   }
 });
 $("fImgs").addEventListener("click", e => {
@@ -333,33 +440,39 @@ $("fImgs").addEventListener("click", e => {
 $("fImgs").addEventListener("keydown", e => { if (e.target.id === "pickBtn" && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); $("fFiles").click(); } });
 $("fFiles").addEventListener("change", async e => {
   const files = [...e.target.files]; e.target.value = "";
-  for (const f of files) { toast("عم حط اللوغو على الصورة…", 0); try { const blob = await withLogo(f); imgs.push({blob, url: URL.createObjectURL(blob)}); renderImgs(); } catch(err){ toast("صورة ما انقرت: " + f.name); } }
+  for (const f of files) { toast("جارٍ إضافة الشعار إلى الصورة…", 0); try { const blob = await withLogo(f); imgs.push({blob, url: URL.createObjectURL(blob)}); renderImgs(); } catch(err){ toast("تعذّرت قراءة الصورة: " + f.name); } }
   toast("جاهز", 1000);
+});
+$("heroFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try { toast("جارٍ تجهيز الصورة ورفعها…", 0); const blob = await withLogo(f); const p = "img/hero-" + stamp() + ".jpg"; await put(p, await blobB64(blob), "صورة الواجهة"); C.hero.img = p;
+    const y = scrollY; renderCfg(); scrollTo(0, y); toast("رُفعت الصورة. اضغط \"حفظ ونشر\" لتظهر على الموقع.", 6000);
+  } catch(err) { toast("تعذّر رفع الصورة. حاول مرة أخرى.", 5000); }
 });
 $("vidPick").addEventListener("click", () => $("fVid").click());
 $("vidDel").addEventListener("click", () => { vid = null; renderVid(); });
-$("fVid").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; if (f.size > 25*1024*1024) return toast("الفيديو أكبر من 25 ميغا. ارفعه على يوتيوب أو فيسبوك وحط رابطه.", 6000); vid = {file: f}; renderVid(); });
+$("fVid").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; if (f.size > 25*1024*1024) return toast("الفيديو أكبر من 25 ميغابايت. ارفعه على يوتيوب أو فيسبوك وضع رابطه.", 6000); vid = {file: f}; renderVid(); });
 
 $("saveBtn").addEventListener("click", async () => {
   const name = $("fName").value.trim();
   if (!name) return toast("اكتب اسم الموديل");
-  if (!imgs.length) return toast("ضيف صورة وحدة على الأقل");
+  if (!imgs.length) return toast("أضف صورة واحدة على الأقل");
   const video = $("fVideo").value.trim();
-  if (video && !/^https:\/\//.test(video)) return toast("رابط الفيديو لازم يبلش بـ https://");
+  if (video && !/^https:\/\//.test(video)) return toast("يجب أن يبدأ رابط الفيديو بـ https://");
   const btn = $("saveBtn"); btn.disabled = true;
   try {
     const paths = [];
     let n = 0, total = imgs.filter(m => m.blob).length + (vid && vid.file ? 1 : 0);
     for (const m of imgs) {
       if (m.path) { paths.push(m.path); continue; }
-      toast(`عم يرفع ${++n} من ${total}…`, 0);
+      toast(`جارٍ رفع ${++n} من ${total}…`, 0);
       const p = "img/" + stamp() + ".jpg";
       await put(p, await blobB64(m.blob), "صورة لـ " + name);
       paths.push(p);
     }
     let videoFile = vid ? vid.path || "" : "";
     if (vid && vid.file) {
-      toast(`عم يرفع الفيديو (${++n} من ${total})… ممكن ياخد شوي`, 0);
+      toast(`جارٍ رفع الفيديو (${++n} من ${total})… قد يستغرق بعض الوقت`, 0);
       const ext = (vid.file.name.split(".").pop() || "mp4").toLowerCase().replace(/[^a-z0-9]/g,"") || "mp4";
       const p = "img/" + stamp() + "." + ext;
       await put(p, await blobB64(vid.file), "فيديو لـ " + name);
@@ -369,22 +482,15 @@ $("saveBtn").addEventListener("click", async () => {
     const cur = await getJson("products.json"); if (Array.isArray(cur.data)) { products = cur.data; pSha = cur.sha; }
     const item = {name, cat: $("fCat").value, d: $("fD").value.trim(), img: paths, video, videoFile};
     if (editing >= 0 && editing < products.length) products[editing] = item; else products.unshift(item);
-    toast("عم يحفظ…", 0);
+    toast("جارٍ الحفظ…", 0);
     await saveProducts((editing >= 0 ? "تعديل " : "إضافة ") + name);
     renderList(); show("list");
-    toast("تم ✅ بيبين عالموقع خلال دقيقة أو دقيقتين", 6000);
+    toast("تم ✅ سيظهر على الموقع خلال دقيقة أو دقيقتين", 6000);
   } catch(err) {
-    toast(err.status === 409 || err.status === 422 ? "صار تعديل بنفس الوقت. حدّث الصفحة وجرّب." : "ما انحفظ. تأكد من النت وجرّب كمان مرة.", 6000);
+    toast(err.status === 409 || err.status === 422 ? "حدث تعديل آخر في الوقت نفسه. حدّث الصفحة وحاول مجددًا." : "لم يُحفظ. تحقق من الإنترنت وحاول مرة أخرى.", 6000);
   } finally { btn.disabled = false; }
 });
 
-$("sSave").addEventListener("click", async () => {
-  const phone = $("sPhone").value.replace(/\D/g,"");
-  if (phone.length < 9) return toast("الرقم مو كامل، اكتبه مع رمز الدولة 963");
-  const data = {phone, address: $("sAddr").value.trim(), hours: $("sHours").value.trim()};
-  try { toast("عم يحفظ…", 0); const r = await put("settings.json", b64enc(JSON.stringify(data, null, 2) + "\n"), "تعديل معلومات المحل", sSha); sSha = r.content.sha; settings = data; toast("تم ✅ بيبين عالموقع خلال دقيقة أو دقيقتين", 5000); }
-  catch(err){ toast("ما انحفظ. حدّث الصفحة وجرّب.", 5000); }
-});
 
 start();
 }
