@@ -1,0 +1,56 @@
+media:
+  input: img
+  output: img
+content:
+  - name: products
+    label: الموديلات
+    type: file
+    path: products.json
+    format: json
+    list: true
+    fields:
+      - name: name
+        label: اسم الموديل
+        type: string
+        required: true
+      - name: cat
+        label: القسم
+        type: select
+        options:
+          values:
+            - value: kanab
+              label: كنب
+            - value: sofa
+              label: صوفايات
+            - value: corner
+              label: طقم زاوية
+            - value: tarr
+              label: طقم طراريح
+      - name: d
+        label: الوصف
+        type: text
+      - name: img
+        label: الصور (أول صورة هي الرئيسية)
+        type: image
+        list: true
+      - name: videoFile
+        label: فيديو من جهازك (قصير، أقل من 25 ميغا)
+        type: file
+      - name: video
+        label: أو رابط فيديو يوتيوب أو فيسبوك
+        type: string
+  - name: settings
+    label: معلومات المحل
+    type: file
+    path: settings.json
+    format: json
+    fields:
+      - name: phone
+        label: رقم الواتساب مع رمز الدولة (مثل 963959219308)
+        type: string
+      - name: address
+        label: العنوان
+        type: string
+      - name: hours
+        label: أوقات الدوام
+        type: string

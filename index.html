@@ -154,7 +154,7 @@ footer{background:#2f0a16;color:#d9bfc5;text-align:center;padding:18px 16px;font
         <a class="btn ghost wa-link" data-msg="مرحبا، بدي استفسر عن المفروشات عندكم" href="#">راسلنا واتساب</a>
       </div>
     </div>
-    <img class="heroimg" src="img/p5.jpg" alt="طقم زاوية كابتونيه رمادي مع طاولة وسط من شغل مفروشات الأمل">
+    <img class="heroimg" src="img/p5.jpg" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='p5.jpg'}" alt="طقم زاوية كابتونيه رمادي مع طاولة وسط من شغل مفروشات الأمل">
   </div>
 </section>
 
@@ -251,7 +251,7 @@ footer{background:#2f0a16;color:#d9bfc5;text-align:center;padding:18px 16px;font
   </div>
 </section>
 
-<div id="lb" role="dialog" aria-modal="true" aria-label="صور الموديل"><img id="lbImg" alt=""><video id="lbVid" controls playsinline hidden style="max-width:100%;max-height:78vh;border-radius:12px"></video><div class="row"><button type="button" id="lbPrev" aria-label="السابقة">›</button><span id="lbCap"></span><button type="button" id="lbNext" aria-label="التالية">‹</button><button type="button" id="lbX" aria-label="إغلاق">✕</button></div></div>
+<div id="lb" role="dialog" aria-modal="true" aria-label="صور الموديل"><img id="lbImg" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('/img/','/')}"><video id="lbVid" controls playsinline hidden style="max-width:100%;max-height:78vh;border-radius:12px"></video><div class="row"><button type="button" id="lbPrev" aria-label="السابقة">›</button><span id="lbCap"></span><button type="button" id="lbNext" aria-label="التالية">‹</button><button type="button" id="lbX" aria-label="إغلاق">✕</button></div></div>
 
 <footer>© مفروشات الأمل</footer>
 
@@ -346,7 +346,7 @@ function renderGrid(){
   $("grid").innerHTML = list.map(p=>{
     const catName = (cats.find(k=>k.id===p.cat)||{name:""}).name;
     return `<article class="card">
-      <button type="button" class="pic" data-n="${products.indexOf(p)}" aria-label="كبّر صور ${esc(p.name)}"><img loading="lazy" src="${esc(src(p.img[0]))}" alt="${esc(p.name)}">${p.img.length>1?`<span class="cnt">${p.img.length} صور</span>`:""}${p.videoFile||p.video?`<span class="cnt vid">فيديو</span>`:""}</button>
+      <button type="button" class="pic" data-n="${products.indexOf(p)}" aria-label="كبّر صور ${esc(p.name)}"><img loading="lazy" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('/img/','/')}" src="${esc(src(p.img[0]))}" alt="${esc(p.name)}">${p.img.length>1?`<span class="cnt">${p.img.length} صور</span>`:""}${p.videoFile||p.video?`<span class="cnt vid">فيديو</span>`:""}</button>
       <div class="body">
         <span class="tag">${catName}</span>
         <h3>${esc(p.name)}</h3>
@@ -402,7 +402,7 @@ $("phoneTxt").textContent = "+" + PHONE.slice(0,3) + " " + PHONE.slice(3,6) + " 
 // عارض الصور
 let lbP=null, lbI=0;
 function lbMedia(p){ const m=(p.img||[]).map(x=>({t:"i",u:src(x)})); if(p.videoFile) m.push({t:"v",u:src(p.videoFile)}); return m; }
-function lbShow(){ const p=products[lbP], m=lbMedia(p), it=m[lbI]; const v=$("lbVid"), im=$("lbImg"); v.pause(); if(it.t==="v"){ im.hidden=true; v.hidden=false; v.src=it.u; } else { v.hidden=true; v.removeAttribute("src"); im.hidden=false; im.src=it.u; im.alt=p.name; } $("lbCap").textContent=p.name+(m.length>1?" ("+(lbI+1)+"/"+m.length+")":""); const many=m.length>1; $("lbPrev").hidden=!many; $("lbNext").hidden=!many; }
+function lbShow(){ const p=products[lbP], m=lbMedia(p), it=m[lbI]; const v=$("lbVid"), im=$("lbImg"); v.pause(); if(it.t==="v"){ im.hidden=true; v.hidden=false; v.src=it.u; } else { v.hidden=true; v.removeAttribute("src"); im.hidden=false; delete im.dataset.f; im.src=it.u; im.alt=p.name; } $("lbCap").textContent=p.name+(m.length>1?" ("+(lbI+1)+"/"+m.length+")":""); const many=m.length>1; $("lbPrev").hidden=!many; $("lbNext").hidden=!many; }
 function lbStep(d){ const n=lbMedia(products[lbP]).length; lbI=(lbI+d+n)%n; lbShow(); }
 function lbClose(){ $("lb").classList.remove("on"); $("lbVid").pause(); }
 $("grid").addEventListener("click", e=>{ const b=e.target.closest(".pic"); if(!b) return; lbP=+b.dataset.n; lbI=0; lbShow(); $("lb").classList.add("on"); $("lbX").focus(); });
@@ -420,8 +420,8 @@ function applySettings(){
 applySettings();
 // تحميل المنتجات والإعدادات من لوحة التحكم
 const getJ = u => fetch(u + "?v=" + Date.now()).then(r => r.ok ? r.json() : Promise.reject());
-getJ("data/settings.json").then(d => { if(d.phone) PHONE = String(d.phone).replace(/\D/g,""); if(d.address) ADDRESS = d.address; if(d.hours) HOURS = d.hours; applySettings(); renderGrid(); }).catch(()=>{});
-getJ("data/products.json").then(d => { if(Array.isArray(d) && d.length){ products = d.filter(p=>p && p.name).map(p=>({...p, img: (p.img||[]).filter(Boolean)})).filter(p=>p.img.length); renderTabs(); renderGrid(); } }).catch(()=>{});
+getJ("settings.json").catch(()=>getJ("data/settings.json")).then(d => { if(d.phone) PHONE = String(d.phone).replace(/\D/g,""); if(d.address) ADDRESS = d.address; if(d.hours) HOURS = d.hours; applySettings(); renderGrid(); }).catch(()=>{});
+getJ("products.json").catch(()=>getJ("data/products.json")).then(d => { if(Array.isArray(d) && d.length){ products = d.filter(p=>p && p.name).map(p=>({...p, img: (p.img||[]).filter(Boolean)})).filter(p=>p.img.length); renderTabs(); renderGrid(); } }).catch(()=>{});
 // تثبيت كتطبيق
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 renderTabs(); renderGrid(); renderColors(); renderPv();
