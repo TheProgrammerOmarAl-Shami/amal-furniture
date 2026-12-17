@@ -1,0 +1,37 @@
+name: Android app
+on:
+  workflow_dispatch:
+  push:
+    paths: ['android-app.zip', 'icon-512.png', '.github/workflows/apk.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.7' }
+      - name: Build
+        env:
+          VCODE: '${{ github.run_number }}'
+          KEY: '${{ secrets.AMAL_KEYSTORE }}'
+        run: |
+          if [ -z "$KEY" ]; then echo '::error::Add the AMAL_KEYSTORE secret first'; exit 1; fi
+          unzip -o android-app.zip
+          echo "$KEY" | base64 -d > android/app/amal.jks
+          mkdir -p android/app/src/main/res/mipmap-xxxhdpi
+          cp icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cd android && gradle assembleRelease --no-daemon
+          cp app/build/outputs/apk/release/app-release.apk ../amal.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: amal-apk, path: amal.apk }
+      - uses: softprops/action-gh-release@v2
+        with:
+          tag_name: app
+          name: Amal Furniture Android app
+          files: amal.apk
+          make_latest: true
