@@ -177,7 +177,7 @@ ol{padding-inline-start:20px}
     <h2 style="margin-top:28px">الذكاء الاصطناعي (Gemini)</h2>
     <div class="box">
       <p class="hint" style="margin-top:0">الصق هنا مفتاح Gemini الذي أنشأته من Google AI Studio. يُحفظ في هذا المتصفح فقط، ولا يُرفع إلى الموقع، ولا ترسله لأحد.</p>
-      <label for="aiKey">مفتاح Gemini</label><input id="aiKey" type="password" autocomplete="off" placeholder="AIza…">
+      <label for="aiKey">مفتاح Gemini</label><input id="aiKey" type="password" autocomplete="off" placeholder="الصق المفتاح هنا">
       <div class="row"><button class="btn" id="aiKeySave">حفظ المفتاح</button><button class="btn sec" id="aiKeyDel">حذف المفتاح</button></div>
     </div>
     <h2 style="margin-top:28px">تثبيت تحديث</h2>
@@ -683,7 +683,7 @@ document.querySelector('[data-t="settings"]').addEventListener("click", upLoad);
 const aiKey = () => { try { return localStorage.getItem("amal-gemini") || ""; } catch(e) { return ""; } };
 $("aiKeySave").addEventListener("click", () => {
   const k = $("aiKey").value.trim();
-  if (!/^[\w-]{30,}$/.test(k)) return toast("هذا لا يبدو مفتاح Gemini صحيحًا.", 4000);
+  if (k.length < 20 || /\s/.test(k)) return toast("المفتاح قصير أو فيه مسافات، انسخه كاملًا.", 4000);
   try { localStorage.setItem("amal-gemini", k); } catch(e) {}
   $("aiKey").value = ""; toast("حُفظ المفتاح في هذا المتصفح ✅", 3000);
 });
@@ -719,7 +719,7 @@ $("aiBtn").addEventListener("click", async () => {
     if (!r.ok) {
       const msg = (j.error && j.error.message) || "";
       if (/location|region|country|not supported/i.test(msg)) throw new Error("خدمة Gemini لا تقبل الطلبات من منطقتك حاليًا.");
-      if (r.status === 400 || r.status === 403) throw new Error("المفتاح غير صالح، تأكد منه في تبويب «الحساب».");
+      if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error("رفضت Google المفتاح (" + r.status + "). أنشئ مفتاحًا جديدًا من AI Studio واحفظه في تبويب «الحساب».");
       if (r.status === 429) throw new Error("انتهى الحد المجاني المؤقت، جرّب بعد دقيقة.");
       throw new Error(msg || ("خطأ " + r.status));
     }
