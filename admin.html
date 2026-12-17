@@ -47,6 +47,12 @@ input[type=color]{width:56px;height:44px;padding:2px;flex:none}
 .item .t b{display:block}
 .item .t span{color:var(--soft);font-size:14px}
 .item .a{display:flex;gap:6px;flex-wrap:wrap;justify-content:end}
+#shareBox{position:fixed;inset:0;background:#0007;z-index:60;display:flex;align-items:flex-end;justify-content:center}
+#shareBox .sheet{background:var(--card,#fff);width:min(560px,100%);border-radius:20px 20px 0 0;padding:18px 16px 22px;max-height:90vh;overflow:auto}
+#shareBox h3{margin:0 0 4px}#shareBox .sb{display:grid;gap:8px;margin:12px 0}
+#shareBox .sb a,#shareBox .sb button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:50px;border-radius:12px;border:1px solid var(--line,#ddd);background:#fff;color:#2a1418;font:700 16px Tajawal,sans-serif;text-decoration:none;cursor:pointer}
+#shareBox .sb .main{background:#25d366;color:#fff;border:0}#shareBox .sb .fb{background:#1877f2;color:#fff;border:0}
+#shareBox pre{white-space:pre-wrap;font:15px Tajawal,sans-serif;background:#f7f1ec;border-radius:10px;padding:10px;margin:0;color:#2a1418}
 .item .a button{min-height:40px;min-width:40px;padding:0 10px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer;font:500 15px Tajawal,sans-serif}
 label{display:block;font-weight:700;margin:14px 0 6px}
 input,select,textarea{width:100%;font:16px Tajawal,sans-serif;min-height:48px;padding:10px 12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;color:var(--ink)}
@@ -166,6 +172,22 @@ ol{padding-inline-start:20px}
       <input id="aPass2" type="password" autocomplete="new-password">
       <div class="row"><button class="btn" id="aSave">حفظ الحساب</button></div>
     </div>
+    <h2 style="margin-top:28px">تثبيت تحديث</h2>
+    <div class="box" id="upBox">
+      <p class="hint" style="margin-top:0">اختر ملف التحديث الذي أرسله لك Claude، فترفعه اللوحة إلى الموقع وحدها. لا تثبّت ملفات من أي مصدر آخر.</p>
+      <div id="upSet" hidden>
+        <p class="hint"><b>أول مرة:</b> اختر كلمة سر خاصة بالتحديثات، 12 خانة على الأقل فيها أحرف وأرقام، ومختلفة عن كلمة سر الدخول. لا ترسلها لأحد، ولا تُكتب في أي ملف؛ يُحفظ منها أثر مشفّر فقط.</p>
+        <label for="upNew">كلمة سر التحديثات</label><input id="upNew" type="password" autocomplete="new-password">
+        <label for="upNew2">أعدها</label><input id="upNew2" type="password" autocomplete="new-password">
+        <div class="row"><button class="btn" id="upSetBtn">حفظ كلمة سر التحديثات</button></div>
+      </div>
+      <div id="upRun" hidden>
+        <label for="upFile">ملف التحديث (.zip)</label><input id="upFile" type="file" accept=".zip,application/zip">
+        <label for="upPass">كلمة سر التحديثات</label><input id="upPass" type="password" autocomplete="current-password">
+        <div class="row"><button class="btn" id="upCheck">فحص التحديث</button></div>
+        <div id="upList"></div>
+      </div>
+    </div>
     <div class="row" style="margin-top:30px"><button class="btn sec" id="logout">تسجيل الخروج من هذا الجهاز</button></div>
   </div>
 </section>
@@ -258,7 +280,7 @@ function renderList(){
   $("items").innerHTML = products.length ? products.map((p,i) => `<div class="item">
     <img src="${esc(imgSrc((p.img||[])[0]))}" onerror="${fallback}" alt="">
     <div class="t"><b>${esc(p.name)}</b><span>${esc((cats().find(c=>c.id===p.cat)||{name:""}).name)} · ${(p.img||[]).length} صور${p.video||p.videoFile?" · فيديو":""}${p.offer?" · عرض خاص":""}${p.price?" · "+esc(p.price):""}</span></div>
-    <div class="a"><button data-a="up" data-i="${i}" aria-label="إلى الأعلى" ${i?"":"disabled"}>▲</button><button data-a="edit" data-i="${i}">تعديل</button><button data-a="del" data-i="${i}">حذف</button></div>
+    <div class="a"><button data-a="up" data-i="${i}" aria-label="إلى الأعلى" ${i?"":"disabled"}>▲</button><button data-a="share" data-i="${i}">📣 انشر</button><button data-a="edit" data-i="${i}">تعديل</button><button data-a="del" data-i="${i}">حذف</button></div>
   </div>`).join("") : `<p class="hint">لا توجد موديلات بعد. اضغط "موديل جديد".</p>`;
 }
 function renderImgs(){
@@ -493,11 +515,146 @@ $("newCatAdd").addEventListener("click", async () => {
   } catch(err) { toast("لم يُضف القسم. تحقق من الإنترنت وحاول مرة أخرى.", 6000); }
   finally { btn.disabled = false; }
 });
+// ---- زر انشر: يجهّز الصور والنص للنشر في واتساب وفيسبوك والحالات ----
+const siteBase = () => location.href.replace(/admin\.html.*$/, "").replace(/[?#].*$/, "");
+function shareText(i){
+  const p = products[i], parts = ["🛋️ " + p.name];
+  if (p.offer) parts.push("🔥 عرض خاص");
+  if (p.d) parts.push(p.d);
+  if (p.price) parts.push("💰 " + p.price);
+  parts.push("📞 للطلب: wa.me/" + String((C.contact||{}).phone||"963959219308").replace(/\D/g,""));
+  parts.push("🔗 " + siteBase() + "#model-" + i);
+  return parts.join("\n\n");
+}
+async function shareFiles(i){
+  const out = [];
+  for (const [n, path] of (products[i].img||[]).slice(0,6).entries()){
+    let r = await fetch(imgSrc(path)).catch(()=>null);
+    if (!r || !r.ok) r = await fetch(imgSrc(path).replace(/^img\//,"")).catch(()=>null);
+    if (r && r.ok) out.push(new File([await r.blob()], `amal-${i+1}-${n+1}.jpg`, {type:"image/jpeg"}));
+  }
+  return out;
+}
+function openShare(i){
+  const t = shareText(i), link = siteBase() + "#model-" + i, canFiles = !!(navigator.canShare && navigator.share);
+  let box = $("shareBox"); if (!box) { box = document.createElement("div"); box.id = "shareBox"; document.body.appendChild(box); }
+  box.hidden = false;
+  box.innerHTML = `<div class="sheet" role="dialog" aria-label="انشر الموديل">
+    <h3>انشر «${esc(products[i].name)}»</h3>
+    <p class="hint">${canFiles ? "اضغط الزر الأخضر ثم اختر واتساب، ومن هناك «حالتي» أو قناتك أو أي محادثة، أو اختر فيسبوك. الصور والوصف جاهزان." : "لمشاركة الصور مباشرةً إلى حالة واتساب أو فيسبوك، افتح لوحة التحكم من متصفح Chrome على هاتفك. ومن هنا يمكنك نشر الوصف والرابط."}</p>
+    <div class="sb">
+      ${canFiles ? `<button type="button" class="main" data-sh="files">📤 مشاركة الصور مع الوصف</button>` : ""}
+      <a class="${canFiles?"":"main"}" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">واتساب (الوصف والرابط)</a>
+      <a class="fb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}" target="_blank" rel="noopener">فيسبوك (رابط الموديل)</a>
+      <button type="button" data-sh="copy">📋 نسخ الوصف</button>
+      <button type="button" data-sh="close">إغلاق</button>
+    </div>
+    <pre>${esc(t)}</pre></div>`;
+  box.onclick = async e => {
+    if (e.target === box) { box.hidden = true; return; }
+    const sh = (e.target.closest("[data-sh]")||{}).dataset?.sh; if (!sh) return;
+    if (sh === "close") { box.hidden = true; return; }
+    if (sh === "copy") { try { await navigator.clipboard.writeText(t); toast("نُسخ الوصف ✅ الصقه حيث تريد.", 3000); } catch(err) { toast("انسخ النص يدويًا من المربع بالأسفل.", 4000); } return; }
+    if (sh === "files") {
+      const btn = e.target.closest("button"); btn.disabled = true; toast("جارٍ تجهيز الصور…", 0);
+      try {
+        const files = await shareFiles(i);
+        try { await navigator.clipboard.writeText(t); } catch(err) {}
+        if (files.length && navigator.canShare({files})) await navigator.share({files, text: t});
+        else await navigator.share({text: t, url: link});
+        toast("الوصف منسوخ أيضًا، فإن لم يظهر مع الصور الصقه بنفسك.", 5000);
+      } catch(err) { if (err && err.name !== "AbortError") toast("تعذّرت المشاركة، جرّب زر واتساب.", 5000); else toast("", 1); }
+      finally { btn.disabled = false; }
+    }
+  };
+}
+// ---- تثبيت تحديث من ملف zip ----
+const UP_OK = /^(index\.html|admin\.html|defaults\.js|sw\.js|manifest\.json|tg\.py|logo-badge\.png|android-app\.zip|icon-[a-z0-9-]+\.png|apple-touch-icon\.png)$/;
+let upLock = null, upPlan = null;
+const bufB64 = buf => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
+async function upHash(pass, salt, iter){
+  const base = await crypto.subtle.importKey("raw", te.encode("amal-update|" + pass), "PBKDF2", false, ["deriveBits"]);
+  return toB64(await crypto.subtle.deriveBits({name:"PBKDF2", salt, iterations: iter, hash:"SHA-256"}, base, 256));
+}
+async function upLoad(){
+  try { const r = await getJson("update-lock.json"); upLock = r.data; } catch(e) { upLock = null; }
+  $("upSet").hidden = !!upLock; $("upRun").hidden = !upLock;
+}
+async function unzip(buf){
+  const v = new DataView(buf), u = new Uint8Array(buf), out = [];
+  let e = buf.byteLength - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error("ليس ملف zip صالحًا");
+  let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true);
+  for (let k = 0; k < n; k++) {
+    if (v.getUint32(p, true) !== 0x02014b50) throw new Error("ملف zip تالف");
+    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nlen = v.getUint16(p + 28, true), xlen = v.getUint16(p + 30, true), clen = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
+    const name = td.decode(u.subarray(p + 46, p + 46 + nlen)); p += 46 + nlen + xlen + clen;
+    if (name.endsWith("/")) continue;
+    const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), raw = u.slice(start, start + csize);
+    let data;
+    if (method === 0) data = raw.buffer;
+    else if (method === 8) data = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
+    else throw new Error("طريقة ضغط غير مدعومة");
+    out.push({name: name.split("/").pop(), data});
+  }
+  return out;
+}
+async function blobSha(buf){
+  const h = te.encode("blob " + buf.byteLength + "\0"), all = new Uint8Array(h.length + buf.byteLength);
+  all.set(h); all.set(new Uint8Array(buf), h.length);
+  return [...new Uint8Array(await crypto.subtle.digest("SHA-1", all))].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+$("upSetBtn").addEventListener("click", async () => {
+  const a = $("upNew").value, b = $("upNew2").value;
+  if (a.length < 12 || !/[0-9]/.test(a) || !/[^0-9\s]/.test(a)) return toast("كلمة السر يجب أن تكون 12 خانة على الأقل، فيها أحرف وأرقام.", 5000);
+  if (a !== b) return toast("كلمتا السر غير متطابقتين.", 4000);
+  try {
+    const cur = await getJson("update-lock.json"); if (cur.data) { toast("كلمة سر التحديثات محفوظة مسبقًا.", 4000); return upLoad(); }
+    toast("جارٍ الحفظ…", 0);
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iter = 600000;
+    const lock = {v: 1, iter, salt: toB64(salt), hash: await upHash(a, salt, iter)};
+    await put("update-lock.json", b64enc(JSON.stringify(lock, null, 2) + "\n"), "كلمة سر التحديثات");
+    $("upNew").value = $("upNew2").value = ""; toast("حُفظت كلمة سر التحديثات ✅", 4000); upLoad();
+  } catch(e) { toast("لم تُحفظ. تحقق من الإنترنت وحاول مرة أخرى.", 5000); }
+});
+$("upCheck").addEventListener("click", async () => {
+  const f = $("upFile").files[0], pass = $("upPass").value; $("upList").innerHTML = ""; upPlan = null;
+  if (!f) return toast("اختر ملف التحديث أولًا.", 3000);
+  if (!upLock) return upLoad();
+  toast("جارٍ التحقق…", 0);
+  try {
+    if (await upHash(pass, fromB64(upLock.salt), upLock.iter) !== upLock.hash) return toast("كلمة سر التحديثات غير صحيحة.", 5000);
+    const files = await unzip(await f.arrayBuffer()), bad = files.filter(x => !UP_OK.test(x.name)), good = files.filter(x => UP_OK.test(x.name));
+    if (!good.length) return toast("هذا الملف لا يحتوي على ملفات الموقع.", 5000);
+    for (const x of good) {
+      let sha = null; try { sha = (await gh(x.name)).sha; } catch(e) { if (e.status !== 404) throw e; }
+      x.sha = sha; x.same = sha && sha === await blobSha(x.data);
+    }
+    upPlan = good.filter(x => !x.same);
+    $("upList").innerHTML = `<h3>ما سيتغيّر</h3><ul>${good.map(x => `<li>${esc(x.name)}: ${x.same ? "بلا تغيير" : x.sha ? "<b>سيُحدَّث</b>" : "<b>ملف جديد</b>"}</li>`).join("")}${bad.map(x => `<li>${esc(x.name)}: سيُتجاهل (ليس من ملفات الموقع)</li>`).join("")}</ul>`
+      + (upPlan.length ? `<div class="row"><button class="btn" id="upGo">تثبيت ${upPlan.length} ملف</button></div>` : `<p class="hint">موقعك محدَّث، لا شيء لتثبيته.</p>`);
+    toast("راجع القائمة ثم اضغط تثبيت.", 3000);
+  } catch(e) { toast("تعذّر فحص الملف: " + (e.message || e), 6000); }
+});
+$("upList").addEventListener("click", async e => {
+  if (e.target.id !== "upGo" || !upPlan) return;
+  const b = e.target; b.disabled = true;
+  try {
+    for (const [k, x] of upPlan.entries()) {
+      toast(`جارٍ رفع ${x.name} (${k + 1} من ${upPlan.length})…`, 0);
+      await put(x.name, bufB64(x.data), "تحديث: " + x.name, x.sha);
+    }
+    toast("تم تثبيت التحديث ✅ سيظهر خلال دقيقتين. حدّث الصفحة بعدها.", 8000);
+    $("upList").innerHTML = ""; $("upFile").value = ""; $("upPass").value = ""; upPlan = null;
+  } catch(err) { toast("توقف التثبيت قبل اكتماله. حاول مرة أخرى.", 6000); b.disabled = false; }
+});
+document.querySelector('[data-t="settings"]').addEventListener("click", upLoad);
 $("addBtn").addEventListener("click", () => openEdit(-1));
 $("cancelBtn").addEventListener("click", () => show("list"));
 $("items").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return; const i = +b.dataset.i;
   if (b.dataset.a === "edit") return openEdit(i);
+  if (b.dataset.a === "share") return openShare(i);
   if (b.dataset.a === "up" && i > 0) { [products[i-1], products[i]] = [products[i], products[i-1]]; renderList(); try { await saveProducts("ترتيب الموديلات"); toast("حُفظ الترتيب"); } catch(err){ toast("لم يُحفظ، حدّث الصفحة وحاول مجددًا"); } return; }
   if (b.dataset.a === "del") {
     if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "متأكد؟"; b.style.background="#b3261e"; b.style.color="#fff"; setTimeout(()=>{ if(b.isConnected){ b.dataset.sure=""; b.textContent="حذف"; b.style.background=""; b.style.color=""; } }, 4000); return; }
