@@ -123,6 +123,8 @@ ol{padding-inline-start:20px}
   <div id="edit" hidden>
     <h2 id="editTitle">موديل جديد</h2>
     <div class="box">
+      <div class="row" style="margin:0 0 6px"><button type="button" class="btn sec" id="aiBtn">✨ اكتب لي الاسم والوصف من الصورة</button></div>
+      <p class="hint" id="aiHint" style="margin-top:0">أضف صورة الموديل أولًا (في الأسفل)، ثم اضغط الزر.</p>
       <label for="fName">اسم الموديل</label>
       <input id="fName" type="text" placeholder="مثلاً: زاوية مخمل رمادي">
       <label for="fCat">القسم</label>
@@ -171,6 +173,12 @@ ol{padding-inline-start:20px}
       <label for="aPass2">أعد كلمة السر</label>
       <input id="aPass2" type="password" autocomplete="new-password">
       <div class="row"><button class="btn" id="aSave">حفظ الحساب</button></div>
+    </div>
+    <h2 style="margin-top:28px">الذكاء الاصطناعي (Gemini)</h2>
+    <div class="box">
+      <p class="hint" style="margin-top:0">الصق هنا مفتاح Gemini الذي أنشأته من Google AI Studio. يُحفظ في هذا المتصفح فقط، ولا يُرفع إلى الموقع، ولا ترسله لأحد.</p>
+      <label for="aiKey">مفتاح Gemini</label><input id="aiKey" type="password" autocomplete="off" placeholder="AIza…">
+      <div class="row"><button class="btn" id="aiKeySave">حفظ المفتاح</button><button class="btn sec" id="aiKeyDel">حذف المفتاح</button></div>
     </div>
     <h2 style="margin-top:28px">تثبيت تحديث</h2>
     <div class="box" id="upBox">
@@ -671,6 +679,58 @@ $("upList").addEventListener("click", async e => {
   } catch(err) { toast("توقف التثبيت قبل اكتماله. حاول مرة أخرى.", 6000); b.disabled = false; }
 });
 document.querySelector('[data-t="settings"]').addEventListener("click", upLoad);
+// ---- الذكاء الاصطناعي: اسم ووصف من صورة الموديل (Gemini) ----
+const aiKey = () => { try { return localStorage.getItem("amal-gemini") || ""; } catch(e) { return ""; } };
+$("aiKeySave").addEventListener("click", () => {
+  const k = $("aiKey").value.trim();
+  if (!/^[\w-]{30,}$/.test(k)) return toast("هذا لا يبدو مفتاح Gemini صحيحًا.", 4000);
+  try { localStorage.setItem("amal-gemini", k); } catch(e) {}
+  $("aiKey").value = ""; toast("حُفظ المفتاح في هذا المتصفح ✅", 3000);
+});
+$("aiKeyDel").addEventListener("click", () => { try { localStorage.removeItem("amal-gemini"); } catch(e) {} toast("حُذف المفتاح من هذا المتصفح.", 3000); });
+async function aiImage(){
+  const m = imgs[0]; if (!m) return null;
+  const blob = m.blob || await fetch(imgSrc(m.path)).then(r => r.ok ? r.blob() : fetch(imgSrc(m.path).replace(/^img\//,"")).then(x => x.blob()));
+  const bmp = await createImageBitmap(blob), k = Math.min(1, 1024 / Math.max(bmp.width, bmp.height));
+  const c = document.createElement("canvas"); c.width = Math.round(bmp.width*k); c.height = Math.round(bmp.height*k);
+  c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+  return c.toDataURL("image/jpeg", 0.85).split(",")[1];
+}
+$("aiBtn").addEventListener("click", async () => {
+  const key = aiKey();
+  if (!key) { toast("أضف مفتاح Gemini أولًا من تبويب «الحساب».", 5000); return; }
+  if (!imgs.length) { toast("أضف صورة الموديل أولًا.", 4000); return; }
+  const b = $("aiBtn"); b.disabled = true; toast("✨ جارٍ الكتابة…", 0);
+  try {
+    const img = await aiImage();
+    const catList = cats().map(c => `${c.id}: ${c.name}`).join("، ");
+    const prompt = `أنت تكتب لمحل «مفروشات الأمل» في مدينة اعزاز في سوريا، يبيع الكنب والصوفايات وأطقم الزاوية والطراريح ويفصّلها حسب الطلب.
+انظر إلى صورة قطعة الأثاث واكتب باللغة العربية الفصحى البسيطة:
+- name: اسم قصير جذاب للموديل (من 2 إلى 5 كلمات) يذكر النوع واللون أو الطراز.
+- d: وصف من جملتين أو ثلاث: الشكل والطراز واللون ونوع القماش الظاهر وعدد المقاعد إن كان واضحًا، ثم جملة تدعو الزبون للطلب أو التفصيل حسب المقاس واللون.
+- cat: رمز القسم الأنسب من هذه القائمة فقط: ${catList}.
+لا تخترع سعرًا ولا مقاسات دقيقة ولا معلومات غير ظاهرة في الصورة.${$("fName").value.trim() ? `\nملاحظة صاحب المحل: ${$("fName").value.trim()}` : ""}`;
+    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
+      method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": key},
+      body: JSON.stringify({contents: [{parts: [{text: prompt}, {inline_data: {mime_type: "image/jpeg", data: img}}]}],
+        generationConfig: {responseMimeType: "application/json", responseSchema: {type: "OBJECT", properties: {name: {type: "STRING"}, d: {type: "STRING"}, cat: {type: "STRING"}}, required: ["name", "d", "cat"]}}})
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) {
+      const msg = (j.error && j.error.message) || "";
+      if (/location|region|country|not supported/i.test(msg)) throw new Error("خدمة Gemini لا تقبل الطلبات من منطقتك حاليًا.");
+      if (r.status === 400 || r.status === 403) throw new Error("المفتاح غير صالح، تأكد منه في تبويب «الحساب».");
+      if (r.status === 429) throw new Error("انتهى الحد المجاني المؤقت، جرّب بعد دقيقة.");
+      throw new Error(msg || ("خطأ " + r.status));
+    }
+    const out = JSON.parse(j.candidates[0].content.parts.map(p => p.text || "").join(""));
+    if (out.name) $("fName").value = out.name;
+    if (out.d) $("fD").value = out.d;
+    if (out.cat && cats().some(c => c.id === out.cat)) { $("fCat").value = out.cat; $("fCat").dataset.prev = out.cat; }
+    toast("✨ تمت الكتابة. راجعها وعدّل ما تريد ثم احفظ.", 5000);
+  } catch(err) { toast(err.message || "تعذّرت الكتابة، حاول مرة أخرى.", 7000); }
+  finally { b.disabled = false; }
+});
 $("addBtn").addEventListener("click", () => openEdit(-1));
 $("cancelBtn").addEventListener("click", () => show("list"));
 $("items").addEventListener("click", async e => {
