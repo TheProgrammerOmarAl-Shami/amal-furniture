@@ -56,20 +56,30 @@ ol{padding-inline-start:20px}
 <main>
 
 <section id="login" hidden>
-  <h2>تسجيل الدخول</h2>
-  <div class="box">
-    <p style="margin-top:0">هالصفحة إلك إنت بس. بتدخل مرة وحدة بـ "مفتاح" من GitHub وبيضل محفوظ على هالجهاز.</p>
-    <ol>
-      <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة إنشاء مفتاح</a>.</li>
-      <li>بخانة Token name اكتب <b>amal</b>، وبـ Expiration اختار <b>No expiration</b> أو أطول مدة.</li>
-      <li>تحت Repository access اختار <b>Only select repositories</b> وحدد <b>amal-furniture</b>.</li>
-      <li>تحت Permissions كبس <b>Add permissions</b> واختار <b>Contents</b>، وخليه <b>Read and write</b>.</li>
-      <li>كبس <b>Generate token</b> وانسخ المفتاح والصقه هون.</li>
-    </ol>
-    <label for="tok">المفتاح</label>
-    <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
-    <div class="row"><button class="btn" id="loginBtn">دخول</button></div>
+  <h2>دخول صاحب المحل</h2>
+  <div class="box" id="pwBox">
+    <label for="lPhone">رقم الموبايل</label>
+    <input id="lPhone" type="tel" inputmode="numeric" autocomplete="username" placeholder="09xxxxxxxx">
+    <label for="lPass">كلمة السر</label>
+    <input id="lPass" type="password" autocomplete="current-password">
+    <div class="row"><button class="btn" id="pwLogin">دخول</button></div>
+    <p class="hint" id="noAcc" hidden>لسا ما في حساب. أول مرة لازم تفوت بالمفتاح من تحت، وبعدين بتعمل رقم وكلمة سر من "معلومات المحل".</p>
   </div>
+  <details style="margin-top:16px" id="tokDet">
+    <summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">دخول بمفتاح GitHub (أول مرة بس)</summary>
+    <div class="box">
+      <ol>
+        <li>افتح <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">صفحة إنشاء مفتاح</a>.</li>
+        <li>بخانة Token name اكتب <b>amal</b>، وبـ Expiration اختار <b>No expiration</b> أو أطول مدة.</li>
+        <li>تحت Repository access اختار <b>Only select repositories</b> وحدد <b>amal-furniture</b>.</li>
+        <li>تحت Permissions كبس <b>Add permissions</b> واختار <b>Contents</b>، وخليه <b>Read and write</b>.</li>
+        <li>كبس <b>Generate token</b> وانسخ المفتاح والصقه هون.</li>
+      </ol>
+      <label for="tok">المفتاح</label>
+      <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+      <div class="row"><button class="btn" id="loginBtn">دخول</button></div>
+    </div>
+  </details>
 </section>
 
 <section id="app" hidden>
@@ -125,6 +135,17 @@ ol{padding-inline-start:20px}
       <input id="sHours" type="text">
       <div class="row"><button class="btn" id="sSave">حفظ</button></div>
     </div>
+    <h2>حساب الدخول</h2>
+    <div class="box">
+      <p style="margin-top:0" id="accState" class="hint"></p>
+      <label for="aPhone">رقم الموبايل</label>
+      <input id="aPhone" type="tel" inputmode="numeric" autocomplete="username" placeholder="09xxxxxxxx">
+      <label for="aPass">كلمة سر جديدة <span class="hint">(12 خانة على الأقل، أحرف وأرقام، ولا تستعملها بأي مكان تاني)</span></label>
+      <input id="aPass" type="password" autocomplete="new-password">
+      <label for="aPass2">أعد كلمة السر</label>
+      <input id="aPass2" type="password" autocomplete="new-password">
+      <div class="row"><button class="btn" id="aSave">حفظ الحساب</button></div>
+    </div>
     <div class="row" style="margin-top:30px"><button class="btn sec" id="logout">تسجيل الخروج من هالجهاز</button></div>
   </div>
 </section>
@@ -163,6 +184,18 @@ async function getJson(path){
 async function put(path, b64, message, sha){
   return gh(path, {method:"PUT", body: JSON.stringify({message, content: b64, branch: BRANCH, ...(sha ? {sha} : {})})});
 }
+
+// ---- حساب برقم وكلمة سر ----
+const normPhone = p => { let d = String(p||"").replace(/\D/g,""); if (d.startsWith("00")) d = d.slice(2); if (d.startsWith("963")) d = d.slice(3); if (d.startsWith("0")) d = d.slice(1); return d; };
+const te = new TextEncoder(), td = new TextDecoder();
+const toB64 = u => btoa(String.fromCharCode(...new Uint8Array(u)));
+const fromB64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function deriveKey(phone, pass, salt, iter){
+  const base = await crypto.subtle.importKey("raw", te.encode(normPhone(phone) + "|" + pass), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({name:"PBKDF2", salt, iterations: iter, hash:"SHA-256"}, base, {name:"AES-GCM", length:256}, false, ["encrypt","decrypt"]);
+}
+async function loadAuth(){ try { const r = await fetch("auth.json?t=" + Date.now()); return r.ok ? r.json() : null; } catch(e){ return null; } }
+let authSha = null;
 
 // ---- صورة مع لوغو ----
 async function withLogo(file){
@@ -228,6 +261,7 @@ async function load(){
   settings = b.data || {}; sSha = b.sha;
   $("sPhone").value = settings.phone || ""; $("sAddr").value = settings.address || ""; $("sHours").value = settings.hours || "";
   renderList(); toast("جاهز", 1200);
+  getJson("auth.json").then(a => { $("accState").textContent = a.data ? "✅ في حساب. لتغيّر الرقم أو كلمة السر عبّي من جديد." : "لسا ما عملت حساب. عبّي رقمك وكلمة سر لتفوت فيهن من أي تليفون."; }).catch(()=>{});
 }
 async function saveProducts(msg){
   const r = await put("products.json", b64enc(JSON.stringify(products, null, 2) + "\n"), msg, pSha);
@@ -244,6 +278,38 @@ async function start(){
 }
 
 // ---- أحداث ----
+$("pwLogin").addEventListener("click", async () => {
+  const phone = $("lPhone").value, pass = $("lPass").value;
+  if (!normPhone(phone) || !pass) return toast("اكتب الرقم وكلمة السر");
+  const btn = $("pwLogin"); btn.disabled = true; toast("عم يتحقق…", 0);
+  try {
+    const a = await loadAuth();
+    if (!a || !a.ct) { $("noAcc").hidden = false; return toast("ما في حساب لسا", 4000); }
+    const key = await deriveKey(phone, pass, fromB64(a.salt), a.iter);
+    const tok = td.decode(await crypto.subtle.decrypt({name:"AES-GCM", iv: fromB64(a.iv)}, key, fromB64(a.ct)));
+    TOKEN = tok; try { localStorage.setItem("amal-token", tok); } catch(e) {}
+    $("lPass").value = ""; start();
+  } catch(e) { toast("الرقم أو كلمة السر غلط", 4000); }
+  finally { btn.disabled = false; }
+});
+$("aSave").addEventListener("click", async () => {
+  const phone = $("aPhone").value, p1 = $("aPass").value, p2 = $("aPass2").value;
+  if (normPhone(phone).length < 8) return toast("اكتب رقم الموبايل كامل");
+  if (p1.length < 12 || !/[A-Za-z\u0600-\u06FF]/.test(p1) || !/\d/.test(p1)) return toast("كلمة السر لازم تكون 12 خانة على الأقل، فيها أحرف وأرقام", 5000);
+  if (/^(.)\1+$/.test(p1) || /1234|abcd|qwer/i.test(p1)) return toast("كلمة السر سهلة كتير، اختار وحدة أصعب", 5000);
+  if (p1 !== p2) return toast("كلمتين السر مو متطابقين");
+  try {
+    toast("عم يحفظ…", 0);
+    const iter = 600000, salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+    const key = await deriveKey(phone, p1, salt, iter);
+    const ct = await crypto.subtle.encrypt({name:"AES-GCM", iv}, key, te.encode(TOKEN));
+    const cur = await getJson("auth.json");
+    await put("auth.json", b64enc(JSON.stringify({v:1, iter, salt: toB64(salt), iv: toB64(iv), ct: toB64(ct)}) + "\n"), "تحديث حساب الدخول", cur.sha);
+    $("aPass").value = ""; $("aPass2").value = "";
+    $("accState").textContent = "✅ في حساب. فيك تفوت برقمك وكلمة السر من أي جهاز.";
+    toast("تم ✅ جرّب تفوت من موبايلك بعد دقيقتين", 6000);
+  } catch(e) { toast("ما انحفظ. جرّب كمان مرة.", 5000); }
+});
 $("loginBtn").addEventListener("click", () => { const t = $("tok").value.trim(); if (!t) return toast("الصق المفتاح أول"); TOKEN = t; try{localStorage.setItem("amal-token", t);}catch(e){} $("tok").value=""; start(); });
 $("logout").addEventListener("click", () => { try{localStorage.removeItem("amal-token");}catch(e){} TOKEN=""; start(); });
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.t); });
