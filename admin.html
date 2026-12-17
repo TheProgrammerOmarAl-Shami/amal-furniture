@@ -711,22 +711,28 @@ $("aiBtn").addEventListener("click", async () => {
 - d: وصف من جملتين أو ثلاث: الشكل والطراز واللون ونوع القماش الظاهر وعدد المقاعد إن كان واضحًا، ثم جملة تدعو الزبون للطلب أو التفصيل حسب المقاس واللون.
 - cat: رمز القسم الأنسب من هذه القائمة فقط: ${catList}.
 لا تخترع سعرًا ولا مقاسات دقيقة ولا معلومات غير ظاهرة في الصورة.${$("fName").value.trim() ? `\nملاحظة صاحب المحل: ${$("fName").value.trim()}` : ""}`;
-    toast("✨ جارٍ الكتابة… (قد يستغرق حتى 45 ثانية)", 0);
-    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
-    const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
-      method: "POST", signal: ctl.signal, headers: {"Content-Type": "application/json", "x-goog-api-key": key},
-      body: JSON.stringify({contents: [{parts: [{text: prompt}, {inline_data: {mime_type: "image/jpeg", data: img}}]}],
-        generationConfig: {responseMimeType: "application/json", responseSchema: {type: "OBJECT", properties: {name: {type: "STRING"}, d: {type: "STRING"}, cat: {type: "STRING"}}, required: ["name", "d", "cat"]}}})
-    });
-    clearTimeout(timer);
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) {
-      const msg = (j.error && j.error.message) || "";
-      if (/location|region|country|not supported/i.test(msg)) throw new Error("خدمة Gemini لا تقبل الطلبات من منطقتك حاليًا.");
-      if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error("رفضت Google المفتاح (" + r.status + "). أنشئ مفتاحًا جديدًا من AI Studio واحفظه في تبويب «الحساب».");
-      if (r.status === 429) throw new Error("انتهى الحد المجاني المؤقت، جرّب بعد دقيقة.");
+    const body = JSON.stringify({contents: [{parts: [{text: prompt}, {inline_data: {mime_type: "image/jpeg", data: img}}]}],
+      generationConfig: {responseMimeType: "application/json", responseSchema: {type: "OBJECT", properties: {name: {type: "STRING"}, d: {type: "STRING"}, cat: {type: "STRING"}}, required: ["name", "d", "cat"]}}});
+    // إن كان نموذج مزدحمًا ننتقل تلقائيًا إلى نموذج آخر
+    const MODELS = ["gemini-flash-latest", "gemini-flash-lite-latest", "gemini-2.5-flash", "gemini-2.5-flash-lite"];
+    let j = null, lastErr = "";
+    for (const [n, model] of MODELS.entries()) {
+      toast(n ? `✨ الخدمة مزدحمة، أجرّب نموذجًا آخر (${n + 1} من ${MODELS.length})…` : "✨ جارٍ الكتابة… (قد يستغرق حتى 45 ثانية)", 0);
+      const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
+      let r;
+      try { r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {method: "POST", signal: ctl.signal, headers: {"Content-Type": "application/json", "x-goog-api-key": key}, body}); }
+      catch(e) { clearTimeout(timer); if (e.name === "AbortError") { lastErr = "timeout"; continue; } throw e; }
+      clearTimeout(timer);
+      const res = await r.json().catch(() => ({}));
+      if (r.ok) { j = res; break; }
+      const msg = (res.error && res.error.message) || "";
+      if (/location|region|country/i.test(msg) && /support/i.test(msg)) throw new Error("خدمة Gemini لا تقبل الطلبات من منطقتك حاليًا.");
+      if (r.status === 401 || r.status === 403 || /API key/i.test(msg)) throw new Error("رفضت Google المفتاح (" + r.status + "). أنشئ مفتاحًا جديدًا من AI Studio واحفظه في تبويب «الحساب».");
+      lastErr = r.status === 429 ? "limit" : r.status >= 500 || /demand|overloaded|unavailable/i.test(msg) ? "busy" : "other:" + r.status;
+      if (r.status === 404 || r.status === 429 || r.status >= 500 || /demand|overloaded|unavailable|not found/i.test(msg)) { await new Promise(x => setTimeout(x, 1500)); continue; }
       throw new Error("ردّ Google بخطأ " + r.status + (msg ? ": " + msg.slice(0, 160) : ""));
     }
+    if (!j) throw new Error(lastErr === "limit" ? "انتهى الحد المجاني المؤقت. جرّب بعد دقيقة." : lastErr === "timeout" ? "لم تردّ خدمة Google في الوقت المناسب. جرّب بعد قليل." : "خدمة Google مزدحمة الآن على كل النماذج. جرّب بعد دقيقة أو دقيقتين.");
     const out = JSON.parse(j.candidates[0].content.parts.map(p => p.text || "").join(""));
     if (out.name) $("fName").value = out.name;
     if (out.d) $("fD").value = out.d;
