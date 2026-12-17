@@ -121,6 +121,11 @@ ol{padding-inline-start:20px}
       <input id="fName" type="text" placeholder="مثلاً: زاوية مخمل رمادي">
       <label for="fCat">القسم</label>
       <select id="fCat"></select>
+      <div id="newCatBox" hidden style="display:flex;gap:8px;margin-top:8px">
+        <input id="newCatName" type="text" placeholder="اسم القسم الجديد، مثلًا: غرف نوم" style="flex:1">
+        <button type="button" class="btn" id="newCatAdd" style="flex:none">إضافة</button>
+        <button type="button" class="btn ghost" id="newCatCancel" style="flex:none">إلغاء</button>
+      </div>
       <label for="fD">الوصف</label>
       <textarea id="fD" placeholder="القماش، المقاسات، الألوان المتوفرة…"></textarea>
       <label for="fPrice">السعر <span class="hint">(اختياري، اتركه فارغًا إن لم ترد إظهاره)</span></label>
@@ -461,7 +466,33 @@ $("aSave").addEventListener("click", async () => {
 $("loginBtn").addEventListener("click", () => { const t = $("tok").value.trim(); if (!t) return toast("الصق المفتاح أولًا"); TOKEN = t; try{localStorage.setItem("amal-token", t);}catch(e){} $("tok").value=""; start(); });
 $("logout").addEventListener("click", () => { try{localStorage.removeItem("amal-token");}catch(e){} TOKEN=""; start(); });
 document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { show(b.dataset.t); if (b.dataset.t === "contactCfg" && pickMap) setTimeout(() => pickMap.invalidateSize(), 50); } });
-function fillCats(){ $("fCat").innerHTML = cats().map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join(""); }
+function fillCats(){ $("fCat").innerHTML = cats().map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join("") + `<option value="__new">＋ إضافة قسم جديد…</option>`; $("fCat").dataset.prev = $("fCat").value; $("newCatBox").hidden = true; }
+$("fCat").addEventListener("change", () => {
+  const s = $("fCat");
+  if (s.value === "__new") { s.value = s.dataset.prev || (cats()[0]||{}).id || ""; $("newCatBox").hidden = false; $("newCatName").value = ""; $("newCatName").focus(); }
+  else s.dataset.prev = s.value;
+});
+$("newCatCancel").addEventListener("click", () => { $("newCatBox").hidden = true; });
+$("newCatName").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); $("newCatAdd").click(); } });
+$("newCatAdd").addEventListener("click", async () => {
+  const name = $("newCatName").value.trim(), btn = $("newCatAdd");
+  if (!name) { toast("اكتب اسم القسم أولًا", 3000); return; }
+  const same = cats().find(c => c.name.trim() === name);
+  if (same) { $("fCat").value = same.id; $("fCat").dataset.prev = same.id; $("newCatBox").hidden = true; toast("هذا القسم موجود، واخترته لك.", 3000); return; }
+  const cat = {id: "c" + Date.now().toString(36), name, shape: "sofa"};
+  btn.disabled = true; toast("جارٍ إضافة القسم…", 0);
+  try {
+    const cur = await getJson("site.json"), remote = cur.data || {};
+    remote.categories = (remote.categories || JSON.parse(JSON.stringify(DEF.categories || []))).concat(cat);
+    const r = await put("site.json", b64enc(JSON.stringify(remote, null, 2) + "\n"), "إضافة قسم: " + name, cur.sha);
+    cSha = r.content.sha;
+    C.categories = cats().concat(cat);
+    fillCats(); $("fCat").value = cat.id; $("fCat").dataset.prev = cat.id;
+    const y = scrollY; renderCfg(); scrollTo(0, y);
+    toast("أُضيف القسم «" + name + "» ✅ وسيظهر في الموقع عند إضافة موديل فيه.", 5000);
+  } catch(err) { toast("لم يُضف القسم. تحقق من الإنترنت وحاول مرة أخرى.", 6000); }
+  finally { btn.disabled = false; }
+});
 $("addBtn").addEventListener("click", () => openEdit(-1));
 $("cancelBtn").addEventListener("click", () => show("list"));
 $("items").addEventListener("click", async e => {
