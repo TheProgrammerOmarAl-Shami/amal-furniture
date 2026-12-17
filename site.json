@@ -107,14 +107,14 @@
         "type": "colors"
       },
       {
-        "label": "الطول التقريبي (سم)",
+        "label": "الطول التقريبي  للغرفة (م)",
         "type": "number",
-        "placeholder": "مثلًا 300"
+        "placeholder": "مثلًا 10 امتار"
       },
       {
         "label": "المدينة",
         "type": "text",
-        "placeholder": "دمشق، حلب، حمص…"
+        "placeholder": "اعزاز ....صوران.....مارع....."
       },
       {
         "label": "ملاحظات",
