@@ -2,7 +2,7 @@
 window.AMAL_DEFAULTS = {
   brand: "مفروشات الأمل",
   theme: "auto", // auto | light | dark
-  sections: { strip: true, parade: true, products: true, steps: true, order: true, contact: true },
+  sections: { strip: true, parade: true, products: true, prices: true, steps: true, reviews: true, order: true, contact: true },
   hero: {
     title: "أطقم كنب وزوايا وطراريح، تُفصَّل على ذوقك",
     text: "صناعة محلية بخشب متين وإسفنج عالي الكثافة. اختر الموديل والقماش واللون والمقاس، ونحن نفصّله لك ونوصله إلى بيتك.",
@@ -26,6 +26,18 @@ window.AMAL_DEFAULTS = {
     { id: "corner", name: "طقم زاوية", shape: "corner" },
     { id: "tarr", name: "طقم طراريح", shape: "floor" }
   ],
+  // فئات الأسعار: تظهر فقط إذا أضاف صاحب المحل فئة واحدة على الأقل
+  prices: {
+    title: "فئات الأسعار",
+    text: "الأسعار تقريبية، وتختلف حسب القماش والمقاس والتفاصيل.",
+    currency: "ل.س",
+    items: [] // { name, from, to, desc }
+  },
+  // آراء الزبائن: تظهر فقط إذا أُضيف رأي واحد على الأقل
+  reviews: {
+    title: "آراء زبائننا",
+    items: [] // { name, city, text, stars }
+  },
   steps: {
     title: "كيف تطلب؟",
     items: [
@@ -62,7 +74,10 @@ window.AMAL_DEFAULTS = {
     hours: "يوميًا من 9 صباحًا حتى 9 مساءً، والجمعة عطلة",
     waMsg: "مرحبًا، أودّ الاستفسار عن مفروشاتكم",
     // type: whatsapp | telegram | facebook | instagram | tiktok | youtube | link
-    links: []
+    links: [],
+    map: null, // { lat, lng }
+    mapTitle: "موقع المعرض على الخريطة"
   },
+  app: { show: true, text: "حمّل تطبيق الأندرويد", url: "https://github.com/TheProgrammerOmarAl-Shami/amal-furniture/releases/latest/download/amal.apk" },
   footer: "© مفروشات الأمل"
 };

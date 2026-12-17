@@ -7,6 +7,7 @@
 <title>لوحة تحكم مفروشات الأمل</title>
 <meta name="theme-color" content="#4a1224">
 <link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 :root{--wine:#6b1d33;--wine2:#4a1224;--gold:#e3a72f;--bg:#fbf7f2;--ink:#2a1418;--soft:#6d5559;--line:#eadfd6;--card:#fff}
@@ -37,6 +38,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .savebar{position:sticky;bottom:12px;margin-top:20px;display:flex;justify-content:center}
 .savebar .btn{box-shadow:0 6px 20px #0003;min-width:220px}
 .heroPrev{width:100%;max-width:360px;border-radius:12px;display:block;margin-top:8px}
+#mapPick{height:320px;border-radius:12px;overflow:hidden;margin-top:8px;border:1px solid var(--line)}
 input[type=color]{width:56px;height:44px;padding:2px;flex:none}
 .tabs button[aria-pressed=false]{background:#fff;color:var(--wine);border:1.5px solid var(--line)}
 .item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}
@@ -57,7 +59,7 @@ textarea{min-height:90px}
 .pick{display:flex;align-items:center;justify-content:center;width:120px;height:90px;border:2px dashed var(--line);border-radius:10px;cursor:pointer;color:var(--soft);font-weight:700;text-align:center}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}
 .hint{color:var(--soft);font-size:14px;margin:4px 0 0}
-#msg{position:fixed;bottom:16px;left:16px;right:16px;max-width:560px;margin:auto;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;display:none;z-index:9}
+#msg{position:fixed;top:64px;left:16px;right:16px;max-width:560px;margin:auto;background:var(--ink);color:#fff;padding:12px 16px;border-radius:12px;display:none;z-index:9}
 #msg.on{display:block}
 .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
 ol{padding-inline-start:20px}
@@ -121,6 +123,9 @@ ol{padding-inline-start:20px}
       <select id="fCat"></select>
       <label for="fD">الوصف</label>
       <textarea id="fD" placeholder="القماش، المقاسات، الألوان المتوفرة…"></textarea>
+      <label for="fPrice">السعر <span class="hint">(اختياري، اتركه فارغًا إن لم ترد إظهاره)</span></label>
+      <input id="fPrice" type="text" placeholder="مثلًا: 4,500,000 ل.س أو يبدأ من 3,000,000 ل.س">
+      <label class="chk"><input type="checkbox" id="fOffer"> عليه عرض خاص (تظهر شارة على الصورة)</label>
       <label>الصور <span class="hint">(الصورة الأولى هي الرئيسية، ويُضاف الشعار تلقائيًا)</span></label>
       <div class="imgs" id="fImgs"></div>
       <input id="fFiles" type="file" accept="image/*" multiple hidden>
@@ -163,6 +168,7 @@ ol{padding-inline-start:20px}
 </main>
 <div id="msg" role="status"></div>
 
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script src="defaults.js"></script>
 <script>
 {
@@ -246,7 +252,7 @@ function show(id){ for (const s of ["list","edit","settings","content","orderCfg
 function renderList(){
   $("items").innerHTML = products.length ? products.map((p,i) => `<div class="item">
     <img src="${esc(imgSrc((p.img||[])[0]))}" onerror="${fallback}" alt="">
-    <div class="t"><b>${esc(p.name)}</b><span>${esc((cats().find(c=>c.id===p.cat)||{name:""}).name)} · ${(p.img||[]).length} صور${p.video||p.videoFile?" · فيديو":""}</span></div>
+    <div class="t"><b>${esc(p.name)}</b><span>${esc((cats().find(c=>c.id===p.cat)||{name:""}).name)} · ${(p.img||[]).length} صور${p.video||p.videoFile?" · فيديو":""}${p.offer?" · عرض خاص":""}${p.price?" · "+esc(p.price):""}</span></div>
     <div class="a"><button data-a="up" data-i="${i}" aria-label="إلى الأعلى" ${i?"":"disabled"}>▲</button><button data-a="edit" data-i="${i}">تعديل</button><button data-a="del" data-i="${i}">حذف</button></div>
   </div>`).join("") : `<p class="hint">لا توجد موديلات بعد. اضغط "موديل جديد".</p>`;
 }
@@ -261,7 +267,7 @@ function renderVid(){
 function openEdit(i){
   editing = i; const p = i >= 0 ? products[i] : {name:"", cat:"corner", d:"", img:[], video:"", videoFile:""};
   $("editTitle").textContent = i >= 0 ? "تعديل: " + p.name : "موديل جديد";
-  $("fName").value = p.name || ""; fillCats(); $("fCat").value = p.cat || (cats()[0]||{}).id || ""; $("fD").value = p.d || ""; $("fVideo").value = p.video || "";
+  $("fName").value = p.name || ""; fillCats(); $("fCat").value = p.cat || (cats()[0]||{}).id || ""; $("fD").value = p.d || ""; $("fVideo").value = p.video || ""; $("fPrice").value = p.price || ""; $("fOffer").checked = !!p.offer;
   imgs = (p.img||[]).map(path => ({path})); vid = p.videoFile ? {path: p.videoFile} : null;
   renderImgs(); renderVid(); show("edit");
 }
@@ -314,7 +320,7 @@ function renderCfg(){
     ${sel("theme","الوضع الافتراضي للموقع",[["auto","تلقائي حسب جهاز الزبون"],["light","نهاري"],["dark","ليلي"]])}
     <p class="hint">يستطيع الزبون أيضًا التبديل بنفسه من زر القمر/الشمس أعلى الموقع.</p>
     <h3>أقسام الصفحة الظاهرة</h3>
-    ${chk("sections.strip","شريط المزايا الذهبي")}${chk("sections.parade","الشريط المتحرك للكنبات")}${chk("sections.products","الموديلات")}${chk("sections.steps","كيف تطلب؟")}${chk("sections.order","فصّل طقمك")}${chk("sections.contact","تواصل معنا")}
+    ${chk("sections.strip","شريط المزايا الذهبي")}${chk("sections.parade","الشريط المتحرك للكنبات")}${chk("sections.products","الموديلات")}${chk("sections.prices","فئات الأسعار")}${chk("sections.steps","كيف تطلب؟")}${chk("sections.reviews","آراء الزبائن")}${chk("sections.order","فصّل طقمك")}${chk("sections.contact","تواصل معنا")}
     <h3>الواجهة (الترحيب)</h3>
     ${inp("hero.title","العنوان الكبير","","textarea")}${inp("hero.text","النص تحت العنوان","","textarea")}
     ${inp("hero.btn1","نص الزر الأول")}${inp("hero.btn2","نص زر واتساب")}
@@ -326,9 +332,20 @@ function renderCfg(){
     <h3>قسم الموديلات</h3>
     ${inp("products.title","العنوان")}${inp("products.text","النص تحت العنوان")}${inp("products.note","الملاحظة أسفل الموديلات","","textarea")}${inp("products.orderBtn","نص زر الطلب على كل موديل")}${inp("products.allLabel","اسم زر \"الكل\"")}
     ${list("categories","الأقسام (أنواع المفروشات)", (p,it) => rIn(p+".name","اسم القسم") + `<select data-b="${p}.shape">${SHAPES.map(([v,t]) => `<option value="${v}" ${it.shape===v?"selected":""}>شكل المعاينة: ${t}</option>`).join("")}</select>`, {id:"", name:"", shape:"sofa"}, "قسم جديد")}
+    <h3>فئات الأسعار</h3>
+    <p class="hint">يظهر هذا القسم للزبائن فقط عندما تضيف فئة واحدة على الأقل.</p>
+    ${inp("prices.title","العنوان")}${inp("prices.text","النص تحت العنوان","","textarea")}${inp("prices.currency","العملة","ل.س")}
+    ${list("prices.items","الفئات", p => rIn(p+".name","اسم الفئة، مثلًا: شغل ثقيل") + `<div style="display:flex;gap:8px">${rIn(p+".from","يبدأ من")}${rIn(p+".to","إلى")}</div>` + `<textarea data-b="${p}.desc" placeholder="وصف قصير (اختياري): نوع الخشب، الإسفنج، القماش…">${esc(getP(p+".desc"))}</textarea>`, {name:"", from:"", to:"", desc:""}, "فئة جديدة")}
+    <h3>آراء الزبائن</h3>
+    <p class="hint">أضف آراء حقيقية وصلتك من زبائنك. يظهر القسم فقط عند إضافة رأي واحد على الأقل.</p>
+    ${inp("reviews.title","العنوان")}
+    ${list("reviews.items","الآراء", (p,it) => `<div style="display:flex;gap:8px">${rIn(p+".name","اسم الزبون")}${rIn(p+".city","المدينة")}</div><textarea data-b="${p}.text" placeholder="ماذا قال الزبون">${esc(getP(p+".text"))}</textarea><select data-b="${p}.stars">${[5,4,3,2,1].map(n => `<option value="${n}" ${String(it.stars||5)===String(n)?"selected":""}>${"★".repeat(n)} (${n})</option>`).join("")}</select>`, {name:"", city:"", text:"", stars:"5"}, "رأي جديد")}
     <h3>قسم "كيف تطلب؟"</h3>
     ${inp("steps.title","العنوان")}
     ${list("steps.items","الخطوات", p => rIn(p+".title","عنوان الخطوة") + `<textarea data-b="${p}.text" placeholder="شرح الخطوة">${esc(getP(p+".text"))}</textarea>`, {title:"", text:""}, "خطوة جديدة")}
+    <h3>تطبيق الأندرويد</h3>
+    <p class="hint">زر في أعلى الموقع يحمّل منه الزبون تطبيق المحل على هاتفه. لا يظهر الزر داخل التطبيق نفسه.</p>
+    ${chk("app.show","إظهار زر تحميل التطبيق")}${inp("app.text","نص الزر")}
     <h3>أسفل الصفحة</h3>
     ${inp("footer","نص التذييل")}
   </div>`;
@@ -346,8 +363,32 @@ function renderCfg(){
     ${inp("contact.address","العنوان")}${inp("contact.hours","أوقات الدوام")}
     ${list("contact.links","روابط الصفحات (تيليغرام، فيسبوك…)", (p,it) => `<select data-b="${p}.type">${LTYPES.map(([v,t]) => `<option value="${v}" ${it.type===v?"selected":""}>${t}</option>`).join("")}</select>` + rIn(p+".url","https://…") + rIn(p+".label","الاسم الظاهر (اختياري)"), {type:"telegram", url:"", label:""}, "رابط جديد")}
     <p class="hint">يجب أن يبدأ كل رابط بـ https://</p>
+    <h3>موقع المحل على الخريطة</h3>
+    ${inp("contact.mapTitle","عنوان الخريطة")}
+    <p class="hint">${C.contact.map ? "✅ الموقع محدد. اضغط على الخريطة لتغييره." : "اضغط على الخريطة في مكان محلك، أو استخدم موقعك الحالي إن كنت في المحل الآن."}</p>
+    <div id="mapPick"></div>
+    <div class="row"><button type="button" class="btn sec" id="myLoc">استخدم موقعي الحالي</button>${C.contact.map ? `<button type="button" class="btn sec" data-act="clear" data-p="contact.map">إزالة الموقع</button>` : ""}</div>
   </div>`;
+  initPick();
 }
+let pickMap = null;
+function setLoc(lat, lng){ C.contact.map = {lat: +lat.toFixed(6), lng: +lng.toFixed(6)}; const y = scrollY; renderCfg(); scrollTo(0, y); toast("حُدد الموقع. اضغط \"حفظ ونشر\" ليظهر للزبائن.", 5000); }
+function initPick(){
+  if (pickMap) { pickMap.remove(); pickMap = null; }
+  if (!window.L || !$("mapPick")) return;
+  const m = C.contact.map, has = m && isFinite(+m.lat);
+  pickMap = L.map("mapPick").setView(has ? [+m.lat, +m.lng] : [36.586, 37.045], has ? 16 : 13); // اعزاز
+  L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"}).addTo(pickMap);
+  if (has) L.circleMarker([+m.lat, +m.lng], {radius: 12, color: "#e3a72f", weight: 4, fillColor: "#6b1d33", fillOpacity: 1}).addTo(pickMap);
+  pickMap.on("click", e => setLoc(e.latlng.lat, e.latlng.lng));
+  if (!$("contactCfg").hidden) setTimeout(() => pickMap && pickMap.invalidateSize(), 50);
+}
+$("contactCfg").addEventListener("click", e => {
+  if (e.target.id !== "myLoc") return;
+  if (!navigator.geolocation) return toast("جهازك لا يدعم تحديد الموقع");
+  toast("جارٍ تحديد موقعك…", 0);
+  navigator.geolocation.getCurrentPosition(p => setLoc(p.coords.latitude, p.coords.longitude), () => toast("تعذّر تحديد موقعك. اسمح للمتصفح بالوصول إلى الموقع، أو اضغط على الخريطة مباشرة.", 6000), {enableHighAccuracy: true, timeout: 15000});
+});
 document.querySelector("main").addEventListener("input", e => {
   const el = e.target, path = el.dataset.b; if (!path) return;
   let v = el.dataset.kind === "bool" ? el.checked : el.dataset.kind === "lines" ? el.value.split("\n").map(x => x.trim()).filter(Boolean) : el.value;
@@ -357,7 +398,7 @@ document.querySelector("main").addEventListener("input", e => {
 document.querySelector("main").addEventListener("click", e => {
   const b = e.target.closest("[data-act]"); if (!b || !b.dataset.p) return;
   const path = b.dataset.p, act = b.dataset.act;
-  if (act === "clear") { setP(path, ""); }
+  if (act === "clear") { setP(path, path === "contact.map" ? null : ""); }
   else {
     const arr = getP(path) || []; const i = +b.dataset.i;
     if (act === "add") { const blank = JSON.parse(b.dataset.blank); if (path === "categories") blank.id = "c" + Date.now().toString(36); arr.push(blank); setP(path, arr); }
@@ -419,7 +460,7 @@ $("aSave").addEventListener("click", async () => {
 });
 $("loginBtn").addEventListener("click", () => { const t = $("tok").value.trim(); if (!t) return toast("الصق المفتاح أولًا"); TOKEN = t; try{localStorage.setItem("amal-token", t);}catch(e){} $("tok").value=""; start(); });
 $("logout").addEventListener("click", () => { try{localStorage.removeItem("amal-token");}catch(e){} TOKEN=""; start(); });
-document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.t); });
+document.querySelector(".tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { show(b.dataset.t); if (b.dataset.t === "contactCfg" && pickMap) setTimeout(() => pickMap.invalidateSize(), 50); } });
 function fillCats(){ $("fCat").innerHTML = cats().map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join(""); }
 $("addBtn").addEventListener("click", () => openEdit(-1));
 $("cancelBtn").addEventListener("click", () => show("list"));
@@ -480,7 +521,7 @@ $("saveBtn").addEventListener("click", async () => {
     }
     // اقرا آخر نسخة قبل الحفظ
     const cur = await getJson("products.json"); if (Array.isArray(cur.data)) { products = cur.data; pSha = cur.sha; }
-    const item = {name, cat: $("fCat").value, d: $("fD").value.trim(), img: paths, video, videoFile};
+    const item = {name, cat: $("fCat").value, d: $("fD").value.trim(), img: paths, video, videoFile, price: $("fPrice").value.trim(), offer: $("fOffer").checked};
     if (editing >= 0 && editing < products.length) products[editing] = item; else products.unshift(item);
     toast("جارٍ الحفظ…", 0);
     await saveProducts((editing >= 0 ? "تعديل " : "إضافة ") + name);
