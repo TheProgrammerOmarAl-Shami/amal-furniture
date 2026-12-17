@@ -5,7 +5,9 @@
     "strip": true,
     "parade": true,
     "products": true,
+    "prices": true,
     "steps": true,
+    "reviews": true,
     "order": true,
     "contact": true
   },
@@ -59,6 +61,16 @@
       "shape": "floor"
     }
   ],
+  "prices": {
+    "title": "فئات الأسعار",
+    "text": "الأسعار تقريبية، وتختلف حسب القماش والمقاس والتفاصيل.",
+    "currency": "ل.س",
+    "items": []
+  },
+  "reviews": {
+    "title": "آراء زبائننا",
+    "items": []
+  },
   "steps": {
     "title": "كيف تطلب؟",
     "items": [
@@ -163,7 +175,17 @@
     "address": "سوريا، مدينة اعزاز",
     "hours": "يوميًا من 9 صباحًا حتى 9 مساءً، والجمعة عطلة",
     "waMsg": "مرحبًا، أودّ الاستفسار عن مفروشاتكم",
-    "links": []
+    "links": [],
+    "map": {
+      "lat": 36.583309,
+      "lng": 37.050783
+    },
+    "mapTitle": "موقع المعرض على الخريطة"
+  },
+  "app": {
+    "show": true,
+    "text": "حمّل تطبيق الأندرويد",
+    "url": "https://github.com/TheProgrammerOmarAl-Shami/amal-furniture/releases/latest/download/amal.apk"
   },
   "footer": "© جميع الحقوق محفوظة  مفروشات الأمل (أبو حسن)"
 }
