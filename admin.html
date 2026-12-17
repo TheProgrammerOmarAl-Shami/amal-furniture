@@ -526,24 +526,37 @@ function shareText(i){
   parts.push("🔗 " + siteBase() + "#model-" + i);
   return parts.join("\n\n");
 }
+// كل وسائط الموديل: الصور ثم الفيديو المرفوع
+function mediaPaths(i){ const p = products[i]; return [...(p.img||[]).slice(0,9), ...(p.videoFile ? [p.videoFile] : [])]; }
 async function shareFiles(i){
   const out = [];
-  for (const [n, path] of (products[i].img||[]).slice(0,6).entries()){
+  for (const [n, path] of mediaPaths(i).entries()){
     let r = await fetch(imgSrc(path)).catch(()=>null);
     if (!r || !r.ok) r = await fetch(imgSrc(path).replace(/^img\//,"")).catch(()=>null);
-    if (r && r.ok) out.push(new File([await r.blob()], `amal-${i+1}-${n+1}.jpg`, {type:"image/jpeg"}));
+    if (!r || !r.ok) continue;
+    const blob = await r.blob(), ext = (path.match(/\.(\w+)$/)||[,"jpg"])[1].toLowerCase(), video = /^(mp4|mov|webm)$/.test(ext);
+    out.push(new File([blob], `amal-${i+1}-${n+1}.${ext}`, {type: video ? (ext === "mov" ? "video/quicktime" : "video/" + ext) : "image/jpeg"}));
   }
   return out;
 }
+async function mediaUrls(i){
+  const urls = [];
+  for (const path of mediaPaths(i)) {
+    const a = siteBase() + imgSrc(path), b = siteBase() + imgSrc(path).replace(/^img\//,"");
+    const ok = await fetch(a, {method:"HEAD"}).then(r => r.ok).catch(() => false);
+    urls.push(ok ? a : b);
+  }
+  return urls;
+}
 function openShare(i){
-  const t = shareText(i), link = siteBase() + "#model-" + i, canFiles = !!(navigator.canShare && navigator.share);
+  const t = shareText(i), link = siteBase() + "#model-" + i, canFiles = !!(window.AmalApp || (navigator.canShare && navigator.share));
   let box = $("shareBox"); if (!box) { box = document.createElement("div"); box.id = "shareBox"; document.body.appendChild(box); }
   box.hidden = false;
   box.innerHTML = `<div class="sheet" role="dialog" aria-label="انشر الموديل">
     <h3>انشر «${esc(products[i].name)}»</h3>
-    <p class="hint">${canFiles ? "اضغط الزر الأخضر ثم اختر واتساب، ومن هناك «حالتي» أو قناتك أو أي محادثة، أو اختر فيسبوك. الصور والوصف جاهزان." : "لمشاركة الصور مباشرةً إلى حالة واتساب أو فيسبوك، افتح لوحة التحكم من متصفح Chrome على هاتفك. ومن هنا يمكنك نشر الوصف والرابط."}</p>
+    <p class="hint">${canFiles ? "اضغط الزر الأخضر ثم اختر واتساب، ومن هناك «حالتي» أو قناتك أو أي محادثة، أو اختر فيسبوك. الصور والفيديو والوصف جاهزة." : "لمشاركة الصور مباشرةً إلى حالة واتساب أو فيسبوك، افتح لوحة التحكم من متصفح Chrome على هاتفك. ومن هنا يمكنك نشر الوصف والرابط."}</p>
     <div class="sb">
-      ${canFiles ? `<button type="button" class="main" data-sh="files">📤 مشاركة الصور مع الوصف</button>` : ""}
+      ${canFiles ? `<button type="button" class="main" data-sh="files">📤 انشر المنشور كاملًا (${(products[i].img||[]).length} صور${products[i].videoFile?" + فيديو":""} + الوصف)</button>` : ""}
       <a class="${canFiles?"":"main"}" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">واتساب (الوصف والرابط)</a>
       <a class="fb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}" target="_blank" rel="noopener">فيسبوك (رابط الموديل)</a>
       <button type="button" data-sh="copy">📋 نسخ الوصف</button>
@@ -558,8 +571,9 @@ function openShare(i){
     if (sh === "files") {
       const btn = e.target.closest("button"); btn.disabled = true; toast("جارٍ تجهيز الصور…", 0);
       try {
-        const files = await shareFiles(i);
         try { await navigator.clipboard.writeText(t); } catch(err) {}
+        if (window.AmalApp) { AmalApp.share(t, JSON.stringify(await mediaUrls(i))); toast("جارٍ تجهيز المنشور… الوصف منسوخ أيضًا.", 5000); return; }
+        const files = await shareFiles(i);
         if (files.length && navigator.canShare({files})) await navigator.share({files, text: t});
         else await navigator.share({text: t, url: link});
         toast("الوصف منسوخ أيضًا، فإن لم يظهر مع الصور الصقه بنفسك.", 5000);
