@@ -702,7 +702,8 @@ $("aiBtn").addEventListener("click", async () => {
   if (!imgs.length) { toast("أضف صورة الموديل أولًا.", 4000); return; }
   const b = $("aiBtn"); b.disabled = true; toast("✨ جارٍ الكتابة…", 0);
   try {
-    const img = await aiImage();
+    const tmo = (ms, msg) => new Promise((_, rej) => setTimeout(() => rej(new Error(msg)), ms));
+    const img = await Promise.race([aiImage(), tmo(20000, "تعذّر تجهيز الصورة. جرّب صورة أخرى.")]);
     const catList = cats().map(c => `${c.id}: ${c.name}`).join("، ");
     const prompt = `أنت تكتب لمحل «مفروشات الأمل» في مدينة اعزاز في سوريا، يبيع الكنب والصوفايات وأطقم الزاوية والطراريح ويفصّلها حسب الطلب.
 انظر إلى صورة قطعة الأثاث واكتب باللغة العربية الفصحى البسيطة:
@@ -710,25 +711,33 @@ $("aiBtn").addEventListener("click", async () => {
 - d: وصف من جملتين أو ثلاث: الشكل والطراز واللون ونوع القماش الظاهر وعدد المقاعد إن كان واضحًا، ثم جملة تدعو الزبون للطلب أو التفصيل حسب المقاس واللون.
 - cat: رمز القسم الأنسب من هذه القائمة فقط: ${catList}.
 لا تخترع سعرًا ولا مقاسات دقيقة ولا معلومات غير ظاهرة في الصورة.${$("fName").value.trim() ? `\nملاحظة صاحب المحل: ${$("fName").value.trim()}` : ""}`;
+    toast("✨ جارٍ الكتابة… (قد يستغرق حتى 45 ثانية)", 0);
+    const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), 45000);
     const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent", {
-      method: "POST", headers: {"Content-Type": "application/json", "x-goog-api-key": key},
+      method: "POST", signal: ctl.signal, headers: {"Content-Type": "application/json", "x-goog-api-key": key},
       body: JSON.stringify({contents: [{parts: [{text: prompt}, {inline_data: {mime_type: "image/jpeg", data: img}}]}],
         generationConfig: {responseMimeType: "application/json", responseSchema: {type: "OBJECT", properties: {name: {type: "STRING"}, d: {type: "STRING"}, cat: {type: "STRING"}}, required: ["name", "d", "cat"]}}})
     });
+    clearTimeout(timer);
     const j = await r.json().catch(() => ({}));
     if (!r.ok) {
       const msg = (j.error && j.error.message) || "";
       if (/location|region|country|not supported/i.test(msg)) throw new Error("خدمة Gemini لا تقبل الطلبات من منطقتك حاليًا.");
       if (r.status === 400 || r.status === 401 || r.status === 403) throw new Error("رفضت Google المفتاح (" + r.status + "). أنشئ مفتاحًا جديدًا من AI Studio واحفظه في تبويب «الحساب».");
       if (r.status === 429) throw new Error("انتهى الحد المجاني المؤقت، جرّب بعد دقيقة.");
-      throw new Error(msg || ("خطأ " + r.status));
+      throw new Error("ردّ Google بخطأ " + r.status + (msg ? ": " + msg.slice(0, 160) : ""));
     }
     const out = JSON.parse(j.candidates[0].content.parts.map(p => p.text || "").join(""));
     if (out.name) $("fName").value = out.name;
     if (out.d) $("fD").value = out.d;
     if (out.cat && cats().some(c => c.id === out.cat)) { $("fCat").value = out.cat; $("fCat").dataset.prev = out.cat; }
     toast("✨ تمت الكتابة. راجعها وعدّل ما تريد ثم احفظ.", 5000);
-  } catch(err) { toast(err.message || "تعذّرت الكتابة، حاول مرة أخرى.", 7000); }
+  } catch(err) {
+    const m = err.name === "AbortError" ? "لم تردّ خدمة Google خلال 45 ثانية. قد تكون محجوبة عن شبكتك، أو الاتصال ضعيف."
+      : err instanceof TypeError ? "تعذّر الاتصال بخدمة Google (قد تكون محجوبة عن شبكتك)."
+      : (err.message || "تعذّرت الكتابة، حاول مرة أخرى.");
+    toast(m, 10000);
+  }
   finally { b.disabled = false; }
 });
 $("addBtn").addEventListener("click", () => openEdit(-1));
