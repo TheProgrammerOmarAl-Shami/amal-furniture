@@ -2,7 +2,7 @@
 #   python tg.py pull : منشورات القناة الجديدة تصير موديلات في products.json
 #   python tg.py push : الموديلات الجديدة المضافة من لوحة التحكم تُنشر في القناة
 # يعمل داخل GitHub Actions. رمز البوت يأتي من الخانة السرية TELEGRAM_BOT_TOKEN فقط.
-import io, json, os, re, sys, time
+import hashlib, html, io, json, os, re, sys, time
 import requests
 from PIL import Image, ImageOps
 
@@ -170,6 +170,7 @@ def pull():
 def push():
     st = load(STATE, {})
     products = load("products.json", [])
+    pages()
     if "posted" not in st:  # أول تشغيل: لا ننشر الموديلات القديمة
         st["posted"] = [key(p) for p in products]
         save(STATE, st)
@@ -189,7 +190,7 @@ def push():
             parts.append(p["d"])
         if p.get("price"):
             parts.append(f"💰 {p['price']}")
-        parts.append(f"🔗 {SITE}#model-{i}")
+        parts.append(f"🔗 {SITE}m/{mid(p)}.html")
         caption = "\n\n".join(parts)[:1024]
         imgs = [x for x in (p.get("img") or []) if os.path.exists(x) or os.path.exists(x.replace("img/", ""))][:10]
         imgs = [x if os.path.exists(x) else x.replace("img/", "") for x in imgs]
@@ -223,7 +224,57 @@ def push():
     print(f"نُشر {count} موديل في القناة")
 
 
+# ---------- صفحة معاينة لكل موديل (تظهر صورته ووصفه عند مشاركة الرابط في فيسبوك وواتساب) ----------
+def mid(p):
+    return hashlib.sha1(key(p).encode("utf-8")).hexdigest()[:10]
+
+
+def pages():
+    products = load("products.json", [])
+    os.makedirs("m", exist_ok=True)
+    keep = set()
+    for i, p in enumerate(products):
+        name = f"{mid(p)}.html"
+        keep.add(name)
+        img = next((x for x in (p.get("img") or []) if os.path.exists(x)), None) or \
+            next((x.replace("img/", "") for x in (p.get("img") or []) if os.path.exists(x.replace("img/", ""))), "icon-512.png")
+        title = html.escape(p.get("name") or "مفروشات الأمل")
+        desc_parts = [p.get("d") or ""]
+        if p.get("price"):
+            desc_parts.append("السعر: " + p["price"])
+        desc = html.escape(" — ".join(x for x in desc_parts if x)[:300] or "مفروشات الأمل، مدينة اعزاز")
+        target = f"../#model-{i}"
+        page = f"""<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{title} | مفروشات الأمل</title>
+<meta name="description" content="{desc}">
+<meta property="og:type" content="product">
+<meta property="og:site_name" content="مفروشات الأمل">
+<meta property="og:title" content="{title}">
+<meta property="og:description" content="{desc}">
+<meta property="og:image" content="{SITE}{img}">
+<meta property="og:url" content="{SITE}m/{name}">
+<meta name="twitter:card" content="summary_large_image">
+<meta http-equiv="refresh" content="0; url={target}">
+<link rel="canonical" href="{SITE}m/{name}">
+</head><body style="font-family:sans-serif;text-align:center;padding:40px">
+<p><a href="{target}">{title}</a></p>
+<script>location.replace("{target}")</script>
+</body></html>
+"""
+        path = os.path.join("m", name)
+        old = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+        if old != page:
+            with open(path, "w", encoding="utf-8") as f:
+                f.write(page)
+    for f in os.listdir("m"):
+        if f.endswith(".html") and f not in keep:
+            os.remove(os.path.join("m", f))
+    print(f"صفحات المعاينة: {len(keep)}")
+
+
 if __name__ == "__main__":
-    if not TOKEN:
+    if not TOKEN and sys.argv[1] != "pages":
         sys.exit("أضف رمز البوت في الخانة السرية TELEGRAM_BOT_TOKEN أولًا")
-    {"pull": pull, "push": push}[sys.argv[1]]()
+    {"pull": pull, "push": push, "pages": pages}[sys.argv[1]]()

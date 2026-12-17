@@ -517,13 +517,21 @@ $("newCatAdd").addEventListener("click", async () => {
 });
 // ---- زر انشر: يجهّز الصور والنص للنشر في واتساب وفيسبوك والحالات ----
 const siteBase = () => location.href.replace(/admin\.html.*$/, "").replace(/[?#].*$/, "");
-function shareText(i){
+// رابط صفحة المعاينة الثابتة للموديل (تولّدها GitHub تلقائيًا بعد كل حفظ)
+const pKey = p => (p.img||[])[0] || p.videoFile || p.video || p.name || "";
+async function modelLink(i){
+  const h = [...new Uint8Array(await crypto.subtle.digest("SHA-1", te.encode(pKey(products[i]))))].map(b => b.toString(16).padStart(2,"0")).join("").slice(0,10);
+  const url = siteBase() + "m/" + h + ".html";
+  const ok = await fetch(url, {method:"HEAD", cache:"no-store"}).then(r => r.ok).catch(() => false);
+  return ok ? url : siteBase() + "#model-" + i;
+}
+function shareText(i, link){
   const p = products[i], parts = ["🛋️ " + p.name];
   if (p.offer) parts.push("🔥 عرض خاص");
   if (p.d) parts.push(p.d);
   if (p.price) parts.push("💰 " + p.price);
   parts.push("📞 للطلب: wa.me/" + String((C.contact||{}).phone||"963959219308").replace(/\D/g,""));
-  parts.push("🔗 " + siteBase() + "#model-" + i);
+  parts.push("🔗 " + (link || siteBase() + "#model-" + i));
   return parts.join("\n\n");
 }
 // كل وسائط الموديل: الصور ثم الفيديو المرفوع
@@ -548,17 +556,17 @@ async function mediaUrls(i){
   }
   return urls;
 }
-function openShare(i){
-  const t = shareText(i), link = siteBase() + "#model-" + i, canFiles = !!(window.AmalApp || (navigator.canShare && navigator.share));
+async function openShare(i){
+  const link = await modelLink(i), t = shareText(i, link), canFiles = !!(window.AmalApp || (navigator.canShare && navigator.share));
   let box = $("shareBox"); if (!box) { box = document.createElement("div"); box.id = "shareBox"; document.body.appendChild(box); }
   box.hidden = false;
   box.innerHTML = `<div class="sheet" role="dialog" aria-label="انشر الموديل">
     <h3>انشر «${esc(products[i].name)}»</h3>
-    <p class="hint">${canFiles ? "اضغط الزر الأخضر ثم اختر واتساب، ومن هناك «حالتي» أو قناتك أو أي محادثة، أو اختر فيسبوك. الصور والفيديو والوصف جاهزة." : "لمشاركة الصور مباشرةً إلى حالة واتساب أو فيسبوك، افتح لوحة التحكم من متصفح Chrome على هاتفك. ومن هنا يمكنك نشر الوصف والرابط."}</p>
+    <p class="hint">${canFiles ? "لنشر كل الصور والفيديو: اضغط الزر الأخضر ثم اختر واتساب («حالتي» أو قناتك) أو فيسبوك، ثم الصق الوصف (منسوخ تلقائيًا). الزر الأزرق ينشر رابطًا فقط مع صورة الموديل الأولى." : "لمشاركة الصور مباشرةً إلى حالة واتساب أو فيسبوك، افتح لوحة التحكم من متصفح Chrome على هاتفك. ومن هنا يمكنك نشر الوصف والرابط."}</p>
     <div class="sb">
       ${canFiles ? `<button type="button" class="main" data-sh="files">📤 انشر المنشور كاملًا (${(products[i].img||[]).length} صور${products[i].videoFile?" + فيديو":""} + الوصف)</button>` : ""}
       <a class="${canFiles?"":"main"}" href="https://wa.me/?text=${encodeURIComponent(t)}" target="_blank" rel="noopener">واتساب (الوصف والرابط)</a>
-      <a class="fb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}" target="_blank" rel="noopener">فيسبوك (رابط الموديل)</a>
+      <a class="fb" href="https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(link)}" target="_blank" rel="noopener">فيسبوك (رابط مع صورة الموديل)</a>
       <button type="button" data-sh="copy">📋 نسخ الوصف</button>
       <button type="button" data-sh="close">إغلاق</button>
     </div>
