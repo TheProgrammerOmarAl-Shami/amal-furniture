@@ -59,6 +59,11 @@
       "id": "tarr",
       "name": "طقم طراريح",
       "shape": "floor"
+    },
+    {
+      "id": "cmxs4cvvi",
+      "name": "مد خليجي",
+      "shape": "sofa"
     }
   ],
   "prices": {
