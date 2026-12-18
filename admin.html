@@ -146,6 +146,14 @@ ol{padding-inline-start:20px}
       <label class="chk"><input type="checkbox" id="fOffer"> عليه عرض خاص (تظهر شارة على الصورة)</label>
       <label>الصور <span class="hint">(الصورة الأولى هي الرئيسية، ويُضاف الشعار تلقائيًا)</span></label>
       <div class="imgs" id="fImgs"></div>
+      <div class="row" style="gap:8px;align-items:center;margin-top:8px">
+        <button type="button" class="btn sec" id="bgBtn">🪄 خلفية نظيفة للصور</button>
+        <select id="bgColor" aria-label="لون الخلفية" style="width:auto;min-height:44px">
+          <option value="cream">كريمي</option><option value="grey">رمادي فاتح</option><option value="white">أبيض</option><option value="wine">خمري</option>
+        </select>
+        <button type="button" class="btn sec" id="bgUndo" hidden>↩️ تراجع</button>
+      </div>
+      <p class="hint" style="margin-top:4px">يقصّ الأثاث ويضع خلفه خلفية معرض نظيفة. يعمل أفضل عندما تكون القطعة واضحة وبعيدة عن الحائط. أول مرة ينزّل أداة حجمها نحو 57 ميغابايت.</p>
       <input id="fFiles" type="file" accept="image/*" multiple hidden>
       <label for="fVideo">رابط فيديو (يوتيوب، فيسبوك، تيك توك)</label>
       <input id="fVideo" type="url" placeholder="https://...">
@@ -308,7 +316,7 @@ function openEdit(i){
   editing = i; const p = i >= 0 ? products[i] : {name:"", cat:"corner", d:"", img:[], video:"", videoFile:""};
   $("editTitle").textContent = i >= 0 ? "تعديل: " + p.name : "موديل جديد";
   $("fName").value = p.name || ""; fillCats(); $("fCat").value = p.cat || (cats()[0]||{}).id || ""; $("fD").value = p.d || ""; $("fVideo").value = p.video || ""; $("fPrice").value = p.price || ""; $("fOffer").checked = !!p.offer; (i >= 0 && p.sale !== true ? $("fGal") : $("fSale")).checked = true;
-  imgs = (p.img||[]).map(path => ({path})); vid = p.videoFile ? {path: p.videoFile} : null;
+  imgs = (p.img||[]).map(path => ({path})); $("bgUndo").hidden = true; vid = p.videoFile ? {path: p.videoFile} : null;
   renderImgs(); renderVid(); show("edit");
 }
 
@@ -750,6 +758,51 @@ $("aiBtn").addEventListener("click", async () => {
     toast(m, 10000);
   }
   finally { b.disabled = false; }
+});
+// ---- خلفية نظيفة: قصّ الأثاث ووضع خلفية معرض (يعمل داخل المتصفح، مجاني) ----
+const BG = {cream: ["#fbf7f2", "#f1e7dc", "#e4d6c8"], grey: ["#f6f6f6", "#e9e9eb", "#d9d9dd"], white: ["#ffffff", "#fafafa", "#ececec"], wine: ["#7a2840", "#5a1a2d", "#3d1020"]};
+let bgLib = null;
+async function cleanBg(blob, colors, onProg){
+  if (!bgLib) bgLib = await import(new URL("bg/bgr.mjs", location.href).href);
+  const out = await bgLib.removeBackground(blob, {publicPath: new URL("bg/", location.href).href, model: "isnet_quint8", device: "cpu", output: {format: "image/png"}, progress: onProg});
+  const img = await createImageBitmap(out), W = img.width, H = img.height;
+  const t = document.createElement("canvas"); t.width = W; t.height = H; const tx = t.getContext("2d"); tx.drawImage(img, 0, 0);
+  const d = tx.getImageData(0, 0, W, H), a = d.data; let minX = W, minY = H, maxX = 0, maxY = 0;
+  for (let i = 0; i < a.length; i += 4) { let v = a[i+3] / 255; v = Math.min(1, Math.max(0, (v - 0.35) / 0.4)); a[i+3] = v * 255; if (v > 0.5) { const q = i / 4, x = q % W, y = (q / W) | 0; if (x < minX) minX = x; if (x > maxX) maxX = x; if (y < minY) minY = y; if (y > maxY) maxY = y; } }
+  if (maxX <= minX) throw new Error("لم أجد قطعة أثاث واضحة في الصورة.");
+  tx.putImageData(d, 0, 0);
+  const c = document.createElement("canvas"); c.width = W; c.height = H; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, colors[0]); g.addColorStop(0.62, colors[1]); g.addColorStop(1, colors[2]); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const rw = (maxX - minX) / 2 * 1.05, rh = Math.max(10, (maxY - minY) * 0.07);
+  x.save(); x.filter = `blur(${Math.round(rh * 0.6)}px)`; x.fillStyle = "rgba(40,20,20,.35)"; x.beginPath(); x.ellipse((minX + maxX) / 2, maxY - rh * 0.2, rw, rh, 0, 0, Math.PI * 2); x.fill(); x.restore();
+  x.drawImage(t, 0, 0);
+  const comp = await new Promise(r => c.toBlob(r, "image/jpeg", 0.92));
+  return withLogo(comp);
+}
+$("bgBtn").addEventListener("click", async () => {
+  if (!imgs.length) return toast("أضف صورة أولًا.", 3000);
+  const b = $("bgBtn"); b.disabled = true;
+  const colors = BG[$("bgColor").value] || BG.cream;
+  const prog = (k, c, t) => { if (/fetch/.test(k) && t) toast(`جارٍ تنزيل أداة التنظيف (مرة واحدة فقط): ${Math.round(c / t * 100)}%`, 0); };
+  let done = 0;
+  try {
+    for (const [i, m] of imgs.entries()) {
+      toast(`🪄 جارٍ تنظيف الصورة ${i + 1} من ${imgs.length}… (قد يستغرق دقيقة)`, 0);
+      const src = m.orig || m;
+      const blob = src.blob || await fetch(imgSrc(src.path)).then(r => r.ok ? r.blob() : fetch(imgSrc(src.path).replace(/^img\//, "")).then(x => x.blob()));
+      try {
+        const nb = await cleanBg(blob, colors, prog);
+        imgs[i] = {blob: nb, url: URL.createObjectURL(nb), orig: src};
+        done++; renderImgs();
+      } catch (e) { toast(`تعذّر تنظيف الصورة ${i + 1}: ${e.message || e}`, 5000); await new Promise(r => setTimeout(r, 1500)); }
+    }
+    $("bgUndo").hidden = !imgs.some(m => m.orig);
+    toast(done ? "✅ تم. إن لم تعجبك النتيجة اضغط «↩️ تراجع». لا يُحفظ شيء حتى تضغط حفظ ونشر." : "لم أستطع تنظيف أي صورة.", 7000);
+  } catch (e) { toast("تعذّر تشغيل أداة التنظيف: " + (e.message || e), 8000); }
+  finally { b.disabled = false; }
+});
+$("bgUndo").addEventListener("click", () => {
+  imgs = imgs.map(m => m.orig ? m.orig : m); renderImgs(); $("bgUndo").hidden = true; toast("رجعت الصور الأصلية.", 3000);
 });
 $("addBtn").addEventListener("click", () => openEdit(-1));
 $("cancelBtn").addEventListener("click", () => show("list"));
