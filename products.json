@@ -118,6 +118,9 @@
       "img/p9.jpg"
     ],
     "video": "",
-    "videoFile": ""
+    "videoFile": "",
+    "price": "",
+    "offer": false,
+    "sale": false
   }
 ]
