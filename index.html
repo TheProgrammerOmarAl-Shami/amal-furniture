@@ -473,7 +473,7 @@ $("themeBtn").addEventListener("click", () => { const t = isDark() ? "light" : "
 // ===== تعبئة المحتوى =====
 function txt(id, v){ const e = $(id); if (e) e.textContent = v ?? ""; }
 let curCat = "all"; try { curCat = localStorage.getItem("amal-cat") || "all"; } catch(e) {}
-let curMode = "sale"; try { curMode = localStorage.getItem("amal-mode") || "sale"; } catch(e) {}
+let curMode = "sale", modeChosen = false;
 const isSale = p => p.sale === true;
 const inMode = p => curMode === "sale" ? isSale(p) : !isSale(p);
 function catName(id){ return (C.categories.find(k => k.id === id) || {name:""}).name; }
@@ -538,6 +538,7 @@ function renderPage(){
 // ===== المنتجات =====
 function renderModes(){
   const nSale = products.filter(isSale).length, nGal = products.length - nSale;
+  if (!modeChosen) curMode = nSale ? "sale" : "gallery";
   $("modes").className = "modes";
   $("modes").innerHTML = `<button type="button" data-m="sale" aria-pressed="${curMode==="sale"}">🛒 معروض للبيع<small>${nSale} قطعة جاهزة</small></button><button type="button" data-m="gallery" aria-pressed="${curMode==="gallery"}">🖼️ من أعمالنا<small>${nGal} عمل مُسلَّم</small></button>`;
   txt("modeTxt", curMode === "sale" ? "قطع جاهزة موجودة في المعرض الآن، تستطيع شراءها واستلامها مباشرة." : "نماذج فصّلناها وسلّمناها لزبائننا. أعجبك موديل؟ اطلب مثله بالمقاس واللون الذي تريد.");
@@ -565,7 +566,7 @@ function renderGrid(){
   }).join("") : `<p class="empty">${curCat !== "all" ? "لا توجد موديلات في هذا القسم حاليًا." : curMode === "sale" ? "لا توجد قطع معروضة للبيع حاليًا. تصفّح «من أعمالنا» واطلب مثل ما يعجبك، أو راسلنا لنعرف ما يتوفر اليوم." : "سنضيف صور أعمالنا قريبًا."}</p>`;
   reveal();
 }
-$("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; curMode = b.dataset.m; curCat = "all"; try { localStorage.setItem("amal-mode", curMode); } catch(e) {} renderTabs(); renderGrid(); });
+$("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; curMode = b.dataset.m; modeChosen = true; curCat = "all"; renderTabs(); renderGrid(); });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; curCat = b.dataset.c; try { localStorage.setItem("amal-cat", curCat); } catch(e) {} renderTabs(); renderGrid(); });
 
 // ===== فصّل طقمك (حقول ديناميكية) =====
