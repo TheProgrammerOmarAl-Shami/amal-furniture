@@ -538,8 +538,7 @@ function renderPage(){
 // ===== المنتجات =====
 function renderModes(){
   const nSale = products.filter(isSale).length, nGal = products.length - nSale;
-  if (!nSale && nGal) curMode = "gallery"; else if (!nGal && nSale) curMode = "sale";
-  $("modes").className = "modes" + (nSale && nGal ? "" : " one");
+  $("modes").className = "modes";
   $("modes").innerHTML = `<button type="button" data-m="sale" aria-pressed="${curMode==="sale"}">🛒 معروض للبيع<small>${nSale} قطعة جاهزة</small></button><button type="button" data-m="gallery" aria-pressed="${curMode==="gallery"}">🖼️ من أعمالنا<small>${nGal} عمل مُسلَّم</small></button>`;
   txt("modeTxt", curMode === "sale" ? "قطع جاهزة موجودة في المعرض الآن، تستطيع شراءها واستلامها مباشرة." : "نماذج فصّلناها وسلّمناها لزبائننا. أعجبك موديل؟ اطلب مثله بالمقاس واللون الذي تريد.");
 }
@@ -563,7 +562,7 @@ function renderGrid(){
         ${/^https:\/\//.test(p.video||"") ? `<a href="${esc(p.video)}" target="_blank" rel="noopener" style="font-weight:700;color:var(--wine)">شاهد الفيديو</a>` : ""}
         <div class="acts"><a class="btn wa" href="${esc(wa(isSale(p) ? "مرحبًا، أودّ شراء: " + p.name + (cn ? " (" + cn + ")" : "") + (p.price ? " بسعر " + p.price : "") : "مرحبًا، أودّ تفصيل موديل مثل: " + p.name + (cn ? " (" + cn + ")" : "")))}" target="_blank" rel="noopener">${isSale(p) ? esc(C.products.orderBtn || "اطلبه الآن") : "اطلب مثله"}</a><button type="button" class="share" data-s="${n}" aria-label="مشاركة ${esc(p.name)}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2"/></svg></button></div>
       </div></article>`;
-  }).join("") : `<p class="empty">لا توجد موديلات في هذا القسم حاليًا.</p>`;
+  }).join("") : `<p class="empty">${curCat !== "all" ? "لا توجد موديلات في هذا القسم حاليًا." : curMode === "sale" ? "لا توجد قطع معروضة للبيع حاليًا. تصفّح «من أعمالنا» واطلب مثل ما يعجبك، أو راسلنا لنعرف ما يتوفر اليوم." : "سنضيف صور أعمالنا قريبًا."}</p>`;
   reveal();
 }
 $("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; curMode = b.dataset.m; curCat = "all"; try { localStorage.setItem("amal-mode", curMode); } catch(e) {} renderTabs(); renderGrid(); });
