@@ -115,7 +115,7 @@ def pull():
         # ألبوم وصل جزء منه في مرة سابقة: نكمل نفس الموديل
         existing = next((p for p in products if by_group.get(g) and p.get("tg") == by_group[g]), None)
         item = existing or {"name": "", "cat": "", "d": "", "img": [], "video": "", "videoFile": "",
-                            "price": "", "offer": False, "tg": first}
+                            "price": "", "offer": False, "sale": False, "tg": first}
         for x in msgs:
             try:
                 if x.get("photo"):
@@ -155,6 +155,8 @@ def pull():
             item["name"] = "موديل جديد"
         if not item["cat"]:
             item["cat"] = pick_cat(caption)
+        if re.search(r"#(?:للبيع|بيع|متوفر)", caption or ""):
+            item["sale"] = True
         if not existing:
             products.insert(0, item)
             added += 1
@@ -184,11 +186,12 @@ def push():
         if not k or k in posted or p.get("tg"):
             continue
         parts = [f"🛋️ {p.get('name', '')}"]
+        parts.append("🛒 متوفر للبيع الآن" if p.get("sale") else "🖼️ من أعمالنا — نفصّل لك مثله")
         if p.get("offer"):
             parts.append("🔥 عرض خاص")
         if p.get("d"):
             parts.append(p["d"])
-        if p.get("price"):
+        if p.get("price") and p.get("sale"):
             parts.append(f"💰 {p['price']}")
         parts.append(f"🔗 {SITE}m/{mid(p)}.html")
         caption = "\n\n".join(parts)[:1024]

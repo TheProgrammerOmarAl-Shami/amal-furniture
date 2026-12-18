@@ -80,6 +80,16 @@ nav a:hover{background:#ffffff1a}
 .tabs button{flex:none;min-height:44px;padding:0 18px;border-radius:999px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 16px Tajawal,sans-serif;cursor:pointer}
 .tabs button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
 #grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+/* قسما: للبيع / معرض أعمالنا */
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 10px}
+.modes button{min-height:64px;border-radius:16px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 18px Tajawal,sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:8px}
+.modes button small{font-weight:500;font-size:13px;color:var(--soft)}
+.modes button[aria-pressed=true]{background:var(--wine);border-color:var(--wine);color:#fff}
+.modes button[aria-pressed=true] small{color:#f6d68a}
+.modes.one{display:none}
+.modeTxt{margin:0 0 12px;color:var(--soft)}
+.card .pic .sale{position:absolute;bottom:10px;inset-inline-end:10px;background:#1f8f4e;color:#fff;font-size:14px;font-weight:700;padding:3px 12px;border-radius:999px}
+.card .pic .done{position:absolute;bottom:10px;inset-inline-end:10px;background:#000b;color:#f6d68a;font-size:13px;font-weight:700;padding:3px 12px;border-radius:999px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
 .card .pic{background:var(--linen);display:block}
 .card .pic{padding:0;border:0;cursor:zoom-in;position:relative;width:100%}
@@ -290,8 +300,10 @@ footer .social a{background:#ffffff10;min-height:40px}
         <h2 id="prodTitle"></h2>
         <p id="prodText"></p>
       </div>
-      <div class="tabs" role="group" aria-label="تصفية حسب القسم" id="tabs"></div>
     </div>
+    <div class="modes" role="group" aria-label="نوع المعروضات" id="modes"></div>
+    <p class="modeTxt" id="modeTxt"></p>
+    <div class="tabs" role="group" aria-label="تصفية حسب القسم" id="tabs" style="margin-bottom:20px"></div>
     <div id="grid"></div>
     <p class="note" id="prodNote"></p>
   </div>
@@ -461,6 +473,9 @@ $("themeBtn").addEventListener("click", () => { const t = isDark() ? "light" : "
 // ===== تعبئة المحتوى =====
 function txt(id, v){ const e = $(id); if (e) e.textContent = v ?? ""; }
 let curCat = "all"; try { curCat = localStorage.getItem("amal-cat") || "all"; } catch(e) {}
+let curMode = "sale"; try { curMode = localStorage.getItem("amal-mode") || "sale"; } catch(e) {}
+const isSale = p => p.sale === true;
+const inMode = p => curMode === "sale" ? isSale(p) : !isSale(p);
 function catName(id){ return (C.categories.find(k => k.id === id) || {name:""}).name; }
 
 function renderPage(){
@@ -521,28 +536,37 @@ function renderPage(){
 }
 
 // ===== المنتجات =====
+function renderModes(){
+  const nSale = products.filter(isSale).length, nGal = products.length - nSale;
+  if (!nSale && nGal) curMode = "gallery"; else if (!nGal && nSale) curMode = "sale";
+  $("modes").className = "modes" + (nSale && nGal ? "" : " one");
+  $("modes").innerHTML = `<button type="button" data-m="sale" aria-pressed="${curMode==="sale"}">🛒 معروض للبيع<small>${nSale} قطعة جاهزة</small></button><button type="button" data-m="gallery" aria-pressed="${curMode==="gallery"}">🖼️ من أعمالنا<small>${nGal} عمل مُسلَّم</small></button>`;
+  txt("modeTxt", curMode === "sale" ? "قطع جاهزة موجودة في المعرض الآن، تستطيع شراءها واستلامها مباشرة." : "نماذج فصّلناها وسلّمناها لزبائننا. أعجبك موديل؟ اطلب مثله بالمقاس واللون الذي تريد.");
+}
 function renderTabs(){
-  const used = C.categories.filter(k => products.some(p => p.cat === k.id));
+  renderModes();
+  const used = C.categories.filter(k => products.some(p => p.cat === k.id && inMode(p)));
   if (curCat !== "all" && !used.some(k => k.id === curCat)) curCat = "all";
   $("tabs").innerHTML = [{id:"all", name: C.products.allLabel || "الكل"}, ...used].map(k => `<button type="button" data-c="${esc(k.id)}" aria-pressed="${k.id===curCat}">${esc(k.name)}</button>`).join("");
 }
 function renderGrid(){
-  const list = products.filter(p => curCat === "all" || p.cat === curCat);
+  const list = products.filter(p => inMode(p) && (curCat === "all" || p.cat === curCat));
   $("grid").innerHTML = list.length ? list.map(p => {
     const n = products.indexOf(p), cn = catName(p.cat);
     return `<article class="card">
-      <button type="button" class="pic" data-n="${n}" aria-label="كبّر صور ${esc(p.name)}"><img loading="lazy" onerror="${FB}" src="${esc(src(p.img[0]))}" alt="${esc(p.name)}">${p.img.length>1?`<span class="cnt">${p.img.length} صور</span>`:""}${p.videoFile||p.video?`<span class="cnt vid">فيديو</span>`:""}${p.offer?`<span class="badge">عرض خاص</span>`:""}</button>
+      <button type="button" class="pic" data-n="${n}" aria-label="كبّر صور ${esc(p.name)}"><img loading="lazy" onerror="${FB}" src="${esc(src(p.img[0]))}" alt="${esc(p.name)}">${p.img.length>1?`<span class="cnt">${p.img.length} صور</span>`:""}${p.videoFile||p.video?`<span class="cnt vid">فيديو</span>`:""}${p.offer?`<span class="badge">عرض خاص</span>`:""}${isSale(p)?`<span class="sale">متوفر للبيع</span>`:`<span class="done">✓ سُلِّم لزبون</span>`}</button>
       <div class="body">
         ${cn ? `<span class="tag">${esc(cn)}</span>` : ""}
         <h3>${esc(p.name)}</h3>
         <p>${esc(p.d)}</p>
-        ${p.price ? `<div class="price">${esc(p.price)}</div>` : ""}
+        ${p.price && isSale(p) ? `<div class="price">${esc(p.price)}</div>` : ""}
         ${/^https:\/\//.test(p.video||"") ? `<a href="${esc(p.video)}" target="_blank" rel="noopener" style="font-weight:700;color:var(--wine)">شاهد الفيديو</a>` : ""}
-        <div class="acts"><a class="btn wa" href="${esc(wa("مرحبًا، أودّ الاستفسار عن: " + p.name + (cn ? " (" + cn + ")" : "")))}" target="_blank" rel="noopener">${esc(C.products.orderBtn || "اطلب عبر واتساب")}</a><button type="button" class="share" data-s="${n}" aria-label="مشاركة ${esc(p.name)}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2"/></svg></button></div>
+        <div class="acts"><a class="btn wa" href="${esc(wa(isSale(p) ? "مرحبًا، أودّ شراء: " + p.name + (cn ? " (" + cn + ")" : "") + (p.price ? " بسعر " + p.price : "") : "مرحبًا، أودّ تفصيل موديل مثل: " + p.name + (cn ? " (" + cn + ")" : "")))}" target="_blank" rel="noopener">${isSale(p) ? esc(C.products.orderBtn || "اطلبه الآن") : "اطلب مثله"}</a><button type="button" class="share" data-s="${n}" aria-label="مشاركة ${esc(p.name)}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2"/></svg></button></div>
       </div></article>`;
   }).join("") : `<p class="empty">لا توجد موديلات في هذا القسم حاليًا.</p>`;
   reveal();
 }
+$("modes").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; curMode = b.dataset.m; curCat = "all"; try { localStorage.setItem("amal-mode", curMode); } catch(e) {} renderTabs(); renderGrid(); });
 $("tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; curCat = b.dataset.c; try { localStorage.setItem("amal-cat", curCat); } catch(e) {} renderTabs(); renderGrid(); });
 
 // ===== فصّل طقمك (حقول ديناميكية) =====

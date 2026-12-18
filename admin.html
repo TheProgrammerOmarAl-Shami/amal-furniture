@@ -127,6 +127,11 @@ ol{padding-inline-start:20px}
       <p class="hint" id="aiHint" style="margin-top:0">أضف صورة الموديل أولًا (في الأسفل)، ثم اضغط الزر.</p>
       <label for="fName">اسم الموديل</label>
       <input id="fName" type="text" placeholder="مثلاً: زاوية مخمل رمادي">
+      <label>نوع الموديل</label>
+      <div class="row" style="gap:8px;margin-bottom:6px">
+        <label class="chk" style="margin:0"><input type="radio" name="fKind" id="fSale" value="sale"> 🛒 معروض للبيع</label>
+        <label class="chk" style="margin:0"><input type="radio" name="fKind" id="fGal" value="gallery"> 🖼️ من أعمالنا (مُسلَّم لزبون)</label>
+      </div>
       <label for="fCat">القسم</label>
       <select id="fCat"></select>
       <div id="newCatBox" hidden style="display:flex;gap:8px;margin-top:8px">
@@ -287,7 +292,7 @@ function show(id){ for (const s of ["list","edit","settings","content","orderCfg
 function renderList(){
   $("items").innerHTML = products.length ? products.map((p,i) => `<div class="item">
     <img src="${esc(imgSrc((p.img||[])[0]))}" onerror="${fallback}" alt="">
-    <div class="t"><b>${esc(p.name)}</b><span>${esc((cats().find(c=>c.id===p.cat)||{name:""}).name)} · ${(p.img||[]).length} صور${p.video||p.videoFile?" · فيديو":""}${p.offer?" · عرض خاص":""}${p.price?" · "+esc(p.price):""}</span></div>
+    <div class="t"><b>${esc(p.name)}</b><span>${esc((cats().find(c=>c.id===p.cat)||{name:""}).name)} · ${(p.img||[]).length} صور${p.video||p.videoFile?" · فيديو":""}${p.sale===true?" · 🛒 للبيع":" · 🖼️ معرض"}${p.offer?" · عرض خاص":""}${p.price?" · "+esc(p.price):""}</span></div>
     <div class="a"><button data-a="up" data-i="${i}" aria-label="إلى الأعلى" ${i?"":"disabled"}>▲</button><button data-a="share" data-i="${i}">📣 انشر</button><button data-a="edit" data-i="${i}">تعديل</button><button data-a="del" data-i="${i}">حذف</button></div>
   </div>`).join("") : `<p class="hint">لا توجد موديلات بعد. اضغط "موديل جديد".</p>`;
 }
@@ -302,7 +307,7 @@ function renderVid(){
 function openEdit(i){
   editing = i; const p = i >= 0 ? products[i] : {name:"", cat:"corner", d:"", img:[], video:"", videoFile:""};
   $("editTitle").textContent = i >= 0 ? "تعديل: " + p.name : "موديل جديد";
-  $("fName").value = p.name || ""; fillCats(); $("fCat").value = p.cat || (cats()[0]||{}).id || ""; $("fD").value = p.d || ""; $("fVideo").value = p.video || ""; $("fPrice").value = p.price || ""; $("fOffer").checked = !!p.offer;
+  $("fName").value = p.name || ""; fillCats(); $("fCat").value = p.cat || (cats()[0]||{}).id || ""; $("fD").value = p.d || ""; $("fVideo").value = p.video || ""; $("fPrice").value = p.price || ""; $("fOffer").checked = !!p.offer; (i >= 0 && p.sale !== true ? $("fGal") : $("fSale")).checked = true;
   imgs = (p.img||[]).map(path => ({path})); vid = p.videoFile ? {path: p.videoFile} : null;
   renderImgs(); renderVid(); show("edit");
 }
@@ -534,10 +539,10 @@ async function modelLink(i){
   return ok ? url : siteBase() + "#model-" + i;
 }
 function shareText(i, link){
-  const p = products[i], parts = ["🛋️ " + p.name];
+  const p = products[i], parts = ["🛋️ " + p.name, p.sale === true ? "🛒 متوفر للبيع الآن" : "🖼️ من أعمالنا، ونفصّل لك مثله"];
   if (p.offer) parts.push("🔥 عرض خاص");
   if (p.d) parts.push(p.d);
-  if (p.price) parts.push("💰 " + p.price);
+  if (p.price && p.sale === true) parts.push("💰 " + p.price);
   parts.push("📞 للطلب: wa.me/" + String((C.contact||{}).phone||"963959219308").replace(/\D/g,""));
   parts.push("🔗 " + (link || siteBase() + "#model-" + i));
   return parts.join("\n\n");
@@ -806,7 +811,7 @@ $("saveBtn").addEventListener("click", async () => {
     }
     // اقرا آخر نسخة قبل الحفظ
     const cur = await getJson("products.json"); if (Array.isArray(cur.data)) { products = cur.data; pSha = cur.sha; }
-    const item = {name, cat: $("fCat").value, d: $("fD").value.trim(), img: paths, video, videoFile, price: $("fPrice").value.trim(), offer: $("fOffer").checked};
+    const item = {name, cat: $("fCat").value, d: $("fD").value.trim(), img: paths, video, videoFile, price: $("fPrice").value.trim(), offer: $("fOffer").checked, sale: $("fSale").checked, ...(editing >= 0 && products[editing] && products[editing].tg ? {tg: products[editing].tg} : {})};
     if (editing >= 0 && editing < products.length) products[editing] = item; else products.unshift(item);
     toast("جارٍ الحفظ…", 0);
     await saveProducts((editing >= 0 ? "تعديل " : "إضافة ") + name);
