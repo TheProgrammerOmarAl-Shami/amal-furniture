@@ -215,7 +215,32 @@ footer .social a{background:#ffffff10;min-height:40px}
 .rev b{display:block}
 .rev span{color:var(--soft);font-size:14px}
 #mapWrap{grid-column:1/-1}
-#map{height:320px;border-radius:16px;overflow:hidden;margin-top:10px;background:#2f0a16}
+/* أزرار التواصل الاجتماعي بألوانها */
+.social a{position:relative}
+.social a.s-whatsapp{background:#25d366;color:#fff}.social a.s-telegram{background:#229ed9;color:#fff}.social a.s-facebook{background:#1877f2;color:#fff}
+.social a.s-instagram{background:radial-gradient(circle at 30% 107%,#fdf497 0%,#fd5949 45%,#d6249f 60%,#285aeb 90%);color:#fff}
+.social a.s-tiktok{background:#111;color:#fff;box-shadow:inset -2px 0 #fe2c55,inset 2px 0 #25f4ee}.social a.s-youtube{background:#ff0000;color:#fff}.social a.s-link{background:var(--gold);color:#2a1418}
+.social a:hover{transform:translateY(-2px);filter:brightness(1.08)}
+.social a{transition:transform .2s,filter .2s}
+.hsocial{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px;align-items:center}
+.hsocial .lbl{color:#f6d68a;font-weight:700;font-size:15px;margin-inline-end:4px}
+.social.hsocial{margin-top:22px}.hsocial a,footer .social a{width:46px;height:46px;min-height:0;padding:0;justify-content:center;border-radius:50%}
+.hsocial a span,footer .social a span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hsocial svg{width:24px;height:24px}
+.hsocial:empty,.hsocial.none{display:none}
+/* زر الموقع في الهيدر ونافذة الخريطة */
+.mapbtn-h{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:999px;border:1.5px solid #ffffff55;background:transparent;color:#f6d68a;font:700 15px Tajawal,sans-serif;cursor:pointer}
+.mapbtn-h:hover{border-color:var(--gold)}
+@media(max-width:520px){.owner span{display:none}.owner{width:42px;height:42px;padding:0;justify-content:center}.mapbtn-h span{display:none}.mapbtn-h{width:42px;height:42px;padding:0;justify-content:center;border-radius:50%}}
+#mapDlg{position:fixed;inset:0;z-index:90;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px}
+#mapDlg .box{background:#fffaf3;color:#2a1418;width:min(760px,100%);border-radius:20px;padding:16px;box-shadow:0 20px 60px #0008}
+#mapDlg .top{display:flex;align-items:center;gap:10px;margin-bottom:10px}#mapDlg h3{margin:0;flex:1;font-size:20px}
+#mapDlg .x{width:42px;height:42px;border-radius:50%;border:0;background:#6b1d33;color:#fff;font-size:20px;cursor:pointer}
+#mapDlg #map{height:min(60vh,420px);border-radius:14px;overflow:hidden;background:#eee}
+#mapDlg .addr{margin:10px 0 0;color:#6b4a50}
+#mapDlg .btn{margin-top:12px;width:100%;justify-content:center}
+
+
 .mapbtn{margin-top:12px}
 
 </style>
@@ -231,6 +256,7 @@ footer .social a{background:#ffffff10;min-height:40px}
       <span id="brand">مفروشات الأمل</span>
     </a>
     <nav aria-label="أقسام الموقع" id="nav"></nav>
+    <button class="mapbtn-h" id="mapBtn" type="button" hidden aria-label="موقعنا على الخريطة"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z"/></svg><span>موقعنا</span></button>
     <button class="tgl" id="themeBtn" type="button" aria-label="الوضع الليلي أو النهاري"></button>
     <a id="ownerBtn" class="owner" href="admin.html" aria-label="دخول صاحب المحل"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4" fill="currentColor"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7z" fill="currentColor"/></svg><span>دخول</span></a>
   </div>
@@ -247,6 +273,7 @@ footer .social a{background:#ffffff10;min-height:40px}
         <a class="btn ghost wa-link" id="heroBtn2" href="#"></a>
         <a class="btn ghost" id="appBtn" href="#" hidden><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6 18c0 .55.45 1 1 1h1v3.5a1.5 1.5 0 0 0 3 0V19h2v3.5a1.5 1.5 0 0 0 3 0V19h1c.55 0 1-.45 1-1V8H6v10zM3.5 8A1.5 1.5 0 0 0 2 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 3.5 8zm17 0A1.5 1.5 0 0 0 19 9.5v7a1.5 1.5 0 0 0 3 0v-7A1.5 1.5 0 0 0 20.5 8zm-4.97-5.84 1.3-1.3a.5.5 0 0 0-.7-.7l-1.48 1.48A5.96 5.96 0 0 0 12 1c-.96 0-1.86.23-2.66.63L7.85.15a.5.5 0 0 0-.7.7l1.31 1.31A5.97 5.97 0 0 0 6 7h12a5.97 5.97 0 0 0-2.47-4.84zM10 5H9V4h1v1zm5 0h-1V4h1v1z"/></svg><span id="appTxt"></span></a>
       </div>
+      <div class="social hsocial" id="social3"></div>
     </div>
     <img class="heroimg" id="heroImg" alt="">
   </div>
@@ -326,15 +353,19 @@ footer .social a{background:#ffffff10;min-height:40px}
       <h3>أوقات الدوام</h3>
       <p id="hoursTxt"></p>
     </div>
-    <div id="mapWrap" hidden>
-      <h3 id="mapTitle"></h3>
-      <div id="map"></div>
-      <a class="btn gold mapbtn" id="mapLink" target="_blank" rel="noopener" href="#">افتح الموقع في خرائط Google</a>
-    </div>
   </div>
 </section>
 
 <div id="lb" role="dialog" aria-modal="true" aria-label="صور الموديل"><img id="lbImg" alt="" onerror="if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('/img/','/')}"><video id="lbVid" controls playsinline hidden style="max-width:100%;max-height:78vh;border-radius:12px"></video><div class="row"><button type="button" id="lbPrev" aria-label="السابقة">›</button><span id="lbCap"></span><button type="button" id="lbNext" aria-label="التالية">‹</button><button type="button" id="lbX" aria-label="إغلاق">✕</button></div></div>
+
+<div id="mapDlg" hidden role="dialog" aria-modal="true" aria-labelledby="mapTitle">
+  <div class="box">
+    <div class="top"><h3 id="mapTitle"></h3><button class="x" type="button" id="mapX" aria-label="إغلاق">✕</button></div>
+    <div id="map"></div>
+    <p class="addr" id="mapAddr"></p>
+    <a class="btn gold" id="mapLink" target="_blank" rel="noopener" href="#">افتح الموقع في خرائط Google</a>
+  </div>
+</div>
 
 <footer><div class="social" id="social2"></div><span id="footTxt"></span> · <a href="admin.html" style="color:inherit">دخول صاحب المحل</a></footer>
 
@@ -410,7 +441,7 @@ const STRIPI = [
   '<svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z" fill="#6b1d33"/></svg>'
 ];
 const SOC = {
-  whatsapp: ["واتساب", '<path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.2 14.8l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4z"/>'],
+  whatsapp: ["واتساب", '<path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.2 14.8l-.3-.2-2.9.8.8-2.8-.2-.3A8 8 0 0 1 12 4z"/><path fill="currentColor" d="M9.1 7.3c-.2-.5-.4-.5-.6-.5h-.5c-.2 0-.5.1-.7.3-.3.3-.9.9-.9 2.2s.9 2.5 1 2.7c.1.2 1.8 2.9 4.5 3.9 2.2.9 2.7.7 3.1.7.5 0 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.2-.2-.5-.3l-1.7-.8c-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1-.3-.1-1.1-.4-2-1.2-.7-.7-1.2-1.5-1.4-1.7-.1-.3 0-.4.1-.5l.4-.4.2-.4v-.4l-.8-1.9z"/>'],
   telegram: ["تيليغرام", '<path fill="currentColor" d="M21.9 4.3 18.7 19.5c-.2 1-.9 1.3-1.8.8l-4.8-3.6-2.3 2.2c-.3.3-.5.5-1 .5l.3-4.9 8.9-8c.4-.3-.1-.5-.6-.2L6.4 13.2 1.7 11.7c-1-.3-1-1 .2-1.5L20.5 3c.9-.3 1.6.2 1.4 1.3z"/>'],
   facebook: ["فيسبوك", '<path fill="currentColor" d="M14 8V6.5c0-.8.2-1.3 1.4-1.3H17V2.2C16.7 2.1 15.7 2 14.6 2 12.2 2 10.6 3.4 10.6 6.1V8H8v3.2h2.6V22H14V11.2h2.7l.4-3.2z"/>'],
   instagram: ["إنستغرام", '<path fill="currentColor" d="M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10zm0 8.2a3.2 3.2 0 1 1 0-6.4 3.2 3.2 0 0 1 0 6.4zM17.3 5.5a1.2 1.2 0 1 0 0 2.4 1.2 1.2 0 0 0 0-2.4zM12 2c-2.7 0-3 0-4.1.1C4.3 2.2 2.2 4.3 2.1 7.9 2 9 2 9.3 2 12s0 3 .1 4.1c.1 3.6 2.2 5.7 5.8 5.8 1.1.1 1.4.1 4.1.1s3 0 4.1-.1c3.6-.1 5.7-2.2 5.8-5.8.1-1.1.1-1.4.1-4.1s0-3-.1-4.1c-.1-3.6-2.2-5.7-5.8-5.8C15 2 14.7 2 12 2zm0 1.8c2.7 0 3 0 4 .1 2.6.1 3.9 1.4 4 4 .1 1 .1 1.3.1 4s0 3-.1 4c-.1 2.6-1.4 3.9-4 4-1 .1-1.3.1-4 .1s-3 0-4-.1c-2.6-.1-3.9-1.4-4-4-.1-1-.1-1.3-.1-4s0-3 .1-4c.1-2.6 1.4-3.9 4-4 1-.1 1.3-.1 4-.1z"/>'],
@@ -480,8 +511,10 @@ function renderPage(){
   txt("phoneTxt", ph ? "+" + ph.slice(0,3) + " " + ph.slice(3,6) + " " + ph.slice(6,9) + " " + ph.slice(9) : "");
   txt("addrTxt", C.contact.address); txt("hoursTxt", C.contact.hours);
   document.querySelectorAll(".wa-link").forEach(a => { a.href = wa(C.contact.waMsg || ""); a.target = "_blank"; a.rel = "noopener"; });
-  const soc = (C.contact.links||[]).filter(l => /^https:\/\//.test(l.url||"")).map(l => { const k = SOC[l.type] || SOC.link; return `<a href="${esc(l.url)}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true">${k[1]}</svg>${esc(l.label || k[0])}</a>`; }).join("");
+  const links = (C.contact.links||[]).filter(l => /^https:\/\//.test(l.url||""));
+  const soc = links.map(l => { const t = SOC[l.type] ? l.type : "link", k = SOC[t]; return `<a class="s-${t}" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.label || k[0])}"><svg viewBox="0 0 24 24" aria-hidden="true">${k[1]}</svg><span>${esc(l.label || k[0])}</span></a>`; }).join("");
   $("social").innerHTML = soc; $("social2").innerHTML = soc;
+  $("social3").innerHTML = links.length ? `<span class="lbl">تابعنا:</span>` + soc : "";
   renderMap();
   applyDefaultTheme();
   renderTabs(); renderGrid();
@@ -581,18 +614,31 @@ function loadLeaflet(){
   });
   return leafletP;
 }
+function mapPos(){ const m = C.contact.map; return m && isFinite(+m.lat) && isFinite(+m.lng) ? m : null; }
 function renderMap(){
-  const m = C.contact.map, ok = m && isFinite(+m.lat) && isFinite(+m.lng) && (C.sections||{}).contact !== false;
-  $("mapWrap").hidden = !ok; if (!ok) return;
+  const m = mapPos();
+  $("mapBtn").hidden = !m;
+  if (!m) return;
   txt("mapTitle", C.contact.mapTitle || "موقع المعرض على الخريطة");
+  txt("mapAddr", C.contact.address || "");
   $("mapLink").href = "https://www.google.com/maps?q=" + (+m.lat) + "," + (+m.lng);
+}
+function openMap(){
+  const m = mapPos(); if (!m) return;
+  $("mapDlg").hidden = false; $("mapX").focus();
   loadLeaflet().then(() => {
     if (mapObj) mapObj.remove();
     mapObj = L.map("map", {scrollWheelZoom: false}).setView([+m.lat, +m.lng], 16);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom: 19, attribution: "© OpenStreetMap"}).addTo(mapObj);
     L.circleMarker([+m.lat, +m.lng], {radius: 12, color: "#e3a72f", weight: 4, fillColor: "#6b1d33", fillOpacity: 1}).addTo(mapObj).bindPopup(esc(C.brand || "")).openPopup();
+    setTimeout(() => mapObj && mapObj.invalidateSize(), 150);
   }).catch(() => { $("map").hidden = true; });
 }
+function closeMap(){ $("mapDlg").hidden = true; }
+$("mapBtn").addEventListener("click", openMap);
+$("mapX").addEventListener("click", closeMap);
+$("mapDlg").addEventListener("click", e => { if (e.target.id === "mapDlg") closeMap(); });
+addEventListener("keydown", e => { if (e.key === "Escape" && !$("mapDlg").hidden) closeMap(); });
 
 // ===== ظهور البطاقات =====
 const io = ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("show"); e.target.classList.remove("pre"); io.unobserve(e.target); } }), {rootMargin: "0px 0px -40px 0px"}) : null;
