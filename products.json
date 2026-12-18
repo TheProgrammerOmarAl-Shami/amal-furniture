@@ -17,15 +17,16 @@
     "cat": "sofa",
     "d": "صوفاية عصرية وعملية بقماش متين بلون أزرق بترولي أنيق وتطعيم بيج على الجوانب، تتميز بظهر مضلع ومساحة تخزين سفلية واسعة مع أرجل ذهبية مميزة. نرحب بزيارتكم لتفصيلها واختيار المقاس والألوان التي تناسب ذوقكم لدى مفروشات الأمل.",
     "img": [
-      "img/mxs7fh97c1dk.jpg",
       "img/mxs7fivrnltx.jpg",
       "img/mxs7fkaubxo3.jpg",
-      "img/mxs7flq3wxwq.jpg"
+      "img/mxs7flq3wxwq.jpg",
+      "img/mxt93l64m8gk.jpg"
     ],
     "video": "",
     "videoFile": "",
     "price": "",
-    "offer": false
+    "offer": false,
+    "sale": false
   },
   {
     "name": "طقم زاوية ثقيل",
