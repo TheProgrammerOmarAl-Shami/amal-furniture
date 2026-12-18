@@ -684,18 +684,45 @@ addEventListener("keydown", e => { if (!$("lb").classList.contains("on")) return
 // ===== التحميل =====
 function merge(base, over){ for (const k in over) { const v = over[k]; if (v && typeof v === "object" && !Array.isArray(v) && base[k] && typeof base[k] === "object" && !Array.isArray(base[k])) merge(base[k], v); else if (v !== undefined && v !== null) base[k] = v; } return base; }
 try { if (localStorage.getItem("amal-token")) $("ownerBtn").querySelector("span").textContent = "لوحة التحكم"; } catch(e) {}
-const getJ = u => fetch(u + "?v=" + Date.now()).then(r => r.ok ? r.json() : Promise.reject());
+const getJ = u => fetch(u + "?v=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : Promise.reject());
 renderPage();
-Promise.all([
-  getJ("site.json").catch(() => null),
-  getJ("settings.json").catch(() => getJ("data/settings.json")).catch(() => null),
-  getJ("products.json").catch(() => getJ("data/products.json")).catch(() => null)
-]).then(([site, st, pr]) => {
-  if (!site && st) merge(C.contact, {phone: st.phone, address: st.address, hours: st.hours});
-  if (site) merge(C, site);
-  if (Array.isArray(pr)) products = pr.filter(p => p && p.name).map(p => ({...p, img: (p.img||[]).filter(Boolean)})).filter(p => p.img.length);
-  renderPage(); openFromHash();
-});
+// ===== التحديث التلقائي: يجلب المحتوى الجديد دون إعادة تحميل الصفحة =====
+let lastData = "", pageSig = "", busy = false;
+const busyNow = () => $("lb").classList.contains("on") || !$("mapDlg").hidden || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
+async function loadData(first){
+  if (busy) return; busy = true;
+  try {
+    const [site, st, pr] = await Promise.all([
+      getJ("site.json").catch(() => null),
+      getJ("settings.json").catch(() => getJ("data/settings.json")).catch(() => null),
+      getJ("products.json").catch(() => getJ("data/products.json")).catch(() => null)
+    ]);
+    const sig = JSON.stringify([site, st, pr]);
+    if (sig === lastData) return;
+    if (!first && busyNow()) return; // نحدّث لاحقًا حتى لا نقاطع الزبون
+    lastData = sig;
+    C = JSON.parse(JSON.stringify(D));
+    if (!site && st) merge(C.contact, {phone: st.phone, address: st.address, hours: st.hours});
+    if (site) merge(C, site);
+    if (Array.isArray(pr)) products = pr.filter(p => p && p.name).map(p => ({...p, img: (p.img||[]).filter(Boolean)})).filter(p => p.img.length);
+    const y = scrollY; renderPage(); if (first) openFromHash(); else scrollTo(0, y);
+  } finally { busy = false; }
+}
+// إن تغيّر تصميم الموقع نفسه نعيد فتحه بهدوء في أول فرصة مناسبة
+async function checkPage(){
+  try {
+    const t = await fetch("index.html?v=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.text() : "");
+    let hh = 0; for (let i = 0; i < t.length; i++) hh = (hh * 31 + t.charCodeAt(i)) | 0; const sig = t.length + ":" + hh;
+    if (!t) return;
+    if (!pageSig) { pageSig = sig; return; }
+    if (sig !== pageSig && !busyNow()) location.reload();
+  } catch(e) {}
+}
+window.amalRefresh = () => { loadData(false); checkPage(); };
+loadData(true).then(checkPage);
+setInterval(() => { if (document.visibilityState === "visible") window.amalRefresh(); }, 60000);
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") window.amalRefresh(); });
+addEventListener("focus", () => window.amalRefresh());
 if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(()=>{});
 }
 </script>
