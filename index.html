@@ -148,6 +148,13 @@ footer{background:#2f0a16;color:#d9bfc5;text-align:center;padding:18px 16px;font
 .hero{position:relative;overflow:hidden}
 .hero .wrap{position:relative;z-index:1}
 .floaters{position:absolute;inset:0;pointer-events:none;z-index:0}
+/* الواجهة تتبع الوضع الليلي/النهاري */
+.hero{background:light-dark(#f6ebe1,var(--wine));color:light-dark(#3a1420,#fff)}
+.hero h1{color:light-dark(var(--wine),#fff)}
+.hero p{color:light-dark(#6b4a50,#f3dfe3)}
+.hero .ghost{color:light-dark(var(--wine),#fff);border-color:light-dark(#6b1d3388,#ffffff88)}
+.hero .hsocial .lbl{color:light-dark(var(--wine),#f6d68a)}
+
 .floaters svg{position:absolute;opacity:.16;animation:drift 14s ease-in-out infinite}
 .floaters svg:nth-child(1){top:8%;right:4%;width:120px;animation-duration:13s}
 .floaters svg:nth-child(2){top:58%;right:38%;width:80px;animation-duration:17s;animation-delay:-4s}
