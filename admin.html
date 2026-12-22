@@ -187,6 +187,12 @@ ol{padding-inline-start:20px}
       <input id="aPass2" type="password" autocomplete="new-password">
       <div class="row"><button class="btn" id="aSave">حفظ الحساب</button></div>
     </div>
+    <h2 style="margin-top:28px">نسخة احتياطية</h2>
+    <div class="box">
+      <p class="hint" style="margin-top:0">ملف واحد (zip) فيه كل صور الموديلات بالشعار، والفيديوهات المرفوعة، وكل بيانات الموقع (الموديلات والإعدادات).</p>
+      <div class="row"><button class="btn" id="bkDown">⬇️ تنزيل نسخة احتياطية على الجهاز</button><button class="btn sec" id="bkDrive">☁️ حفظ في Google Drive</button></div>
+      <p class="hint" id="bkHint">زر Drive يفتح قائمة المشاركة في هاتفك، اختر منها «Drive» (يعمل من متصفح Chrome).</p>
+    </div>
     <h2 style="margin-top:28px">الذكاء الاصطناعي (Gemini)</h2>
     <div class="box">
       <p class="hint" style="margin-top:0">الصق هنا مفتاح Gemini الذي أنشأته من Google AI Studio. يُحفظ في هذا المتصفح فقط، ولا يُرفع إلى الموقع، ولا ترسله لأحد.</p>
@@ -804,6 +810,79 @@ $("bgBtn").addEventListener("click", async () => {
 $("bgUndo").addEventListener("click", () => {
   imgs = imgs.map(m => m.orig ? m.orig : m); renderImgs(); $("bgUndo").hidden = true; toast("رجعت الصور الأصلية.", 3000);
 });
+// ---- نسخة احتياطية: ملف zip بكل الصور والفيديوهات والبيانات ----
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = u => { let c = 0xFFFFFFFF; for (let i = 0; i < u.length; i++) c = CRC_T[(c ^ u[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function makeZip(files){ // files: [{name, data:Uint8Array}] — بدون ضغط (الصور مضغوطة أصلًا)
+  const parts = [], central = []; let off = 0;
+  const d = new Date(), dt = ((d.getFullYear() - 1980) << 9 | (d.getMonth() + 1) << 5 | d.getDate()), tm = (d.getHours() << 11 | d.getMinutes() << 5 | (d.getSeconds() >> 1));
+  for (const f of files) {
+    const name = te.encode(f.name), crc = crc32(f.data), size = f.data.length;
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, tm, true); h.setUint16(12, dt, true); h.setUint32(14, crc, true); h.setUint32(18, size, true); h.setUint32(22, size, true);
+    h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, name, f.data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, tm, true); c.setUint16(14, dt, true); c.setUint32(16, crc, true); c.setUint32(20, size, true); c.setUint32(24, size, true);
+    c.setUint16(28, name.length, true); c.setUint32(42, off, true);
+    central.push(c.buffer, name);
+    off += 30 + name.length + size;
+  }
+  const cdSize = central.reduce((a, b) => a + (b.byteLength || b.length), 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true); e.setUint32(12, cdSize, true); e.setUint32(16, off, true);
+  return new Blob([...parts, ...central, e.buffer], {type: "application/zip"});
+}
+async function fetchBytes(path){
+  for (const u of [imgSrc(path), imgSrc(path).replace(/^img\//, "")]) {
+    const r = await fetch(u + "?v=" + Date.now(), {cache: "no-store"}).catch(() => null);
+    if (r && r.ok && !/text\/html/.test(r.headers.get("content-type") || "")) return new Uint8Array(await r.arrayBuffer());
+  }
+  return null;
+}
+async function buildBackup(){
+  const [pr, site, st] = await Promise.all([getJson("products.json"), getJson("site.json"), getJson("settings.json")]);
+  const prods = pr.data || [], files = [], missing = [], seen = new Set();
+  files.push({name: "data/products.json", data: te.encode(JSON.stringify(prods, null, 2))});
+  if (site.data) files.push({name: "data/site.json", data: te.encode(JSON.stringify(site.data, null, 2))});
+  if (st.data) files.push({name: "data/settings.json", data: te.encode(JSON.stringify(st.data, null, 2))});
+  const list = [];
+  prods.forEach((p, i) => {
+    const base = String(i + 1).padStart(2, "0") + " - " + String(p.name || "موديل").replace(/[\\/:*?"<>|]/g, " ").trim().slice(0, 40);
+    (p.img || []).forEach((x, k) => list.push({path: x, name: `صور الموديلات/${base}/${k + 1}.${(x.match(/\.(\w+)$/) || [, "jpg"])[1]}`}));
+    if (p.videoFile) list.push({path: p.videoFile, name: `صور الموديلات/${base}/فيديو.${(p.videoFile.match(/\.(\w+)$/) || [, "mp4"])[1]}`});
+  });
+  const hero = site.data && site.data.hero && site.data.hero.img; if (hero) list.push({path: hero, name: "صورة الواجهة." + ((hero.match(/\.(\w+)$/) || [, "jpg"])[1])});
+  for (const [k, it] of list.entries()) {
+    if (seen.has(it.name)) continue; seen.add(it.name);
+    toast(`جارٍ تجهيز النسخة الاحتياطية: ${k + 1} من ${list.length}…`, 0);
+    const data = await fetchBytes(it.path);
+    if (data) files.push({name: it.name, data}); else missing.push(it.path);
+  }
+  const d = new Date(), stampD = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  return {blob: makeZip(files), fname: `amal-backup-${stampD}.zip`, count: files.length, missing};
+}
+async function runBackup(mode){
+  const b = $(mode === "drive" ? "bkDrive" : "bkDown"); b.disabled = true;
+  try {
+    const {blob, fname, count, missing} = await buildBackup();
+    const mb = (blob.size / 1048576).toFixed(1);
+    if (mode === "drive") {
+      const file = new File([blob], fname, {type: "application/zip"});
+      if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: fname}); toast("اختر «Drive» من القائمة لحفظ النسخة.", 6000); }
+      else { toast("المشاركة غير متاحة هنا. افتح لوحة التحكم من Chrome، أو نزّل النسخة ثم ارفعها إلى Drive.", 8000); }
+    } else {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+      toast(`✅ نُزّلت النسخة (${count} ملف، ${mb} ميغابايت) في مجلد التنزيلات.` + (missing.length ? ` تعذّر جلب ${missing.length} ملف.` : ""), 9000);
+    }
+  } catch (e) { if (e && e.name === "AbortError") toast("", 1); else toast("تعذّر تجهيز النسخة الاحتياطية. تحقق من الإنترنت وحاول مرة أخرى.", 7000); }
+  finally { b.disabled = false; }
+}
+$("bkDown").addEventListener("click", () => { if (window.AmalApp) return toast("التنزيل لا يعمل داخل التطبيق. افتح لوحة التحكم من متصفح Chrome.", 7000); runBackup("down"); });
+$("bkDrive").addEventListener("click", () => runBackup("drive"));
 $("addBtn").addEventListener("click", () => openEdit(-1));
 $("cancelBtn").addEventListener("click", () => show("list"));
 $("items").addEventListener("click", async e => {
