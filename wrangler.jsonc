@@ -2,7 +2,10 @@
 {
   "name": "amal-furniture",
   "compatibility_date": "2026-12-23",
+  "main": "worker/verify.js",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS",
+    "run_worker_first": ["/google9f10b08ab10c20ee.html"]
   }
 }
