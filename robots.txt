@@ -3,4 +3,4 @@ Allow: /
 Disallow: /admin.html
 Disallow: /bg/
 
-Sitemap: https://theprogrammeromaral-shami.github.io/amal-furniture/sitemap.xml
+Sitemap: https://amal-furniture.mafroshat-alamal.workers.dev/sitemap.xml

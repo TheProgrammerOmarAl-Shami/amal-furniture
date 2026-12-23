@@ -8,7 +8,7 @@ from PIL import Image, ImageOps
 
 TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "").strip()
 CHANNEL = os.environ.get("TG_CHANNEL", "abohasanmafrushat").lstrip("@")
-SITE = "https://theprogrammeromaral-shami.github.io/amal-furniture/"
+SITE = "https://amal-furniture.mafroshat-alamal.workers.dev/"
 API = f"https://api.telegram.org/bot{TOKEN}/"
 FILES = f"https://api.telegram.org/file/bot{TOKEN}/"
 STATE = "tg-state.json"
