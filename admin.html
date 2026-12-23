@@ -122,6 +122,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .sw input:checked+span{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
 .sw small{font-size:12px;color:var(--soft);line-height:1.3}
 .sw input[type=color]{width:44px;height:44px;border-radius:50%;padding:0;border:1px dashed #0004;overflow:hidden}
+.sw label,.opt{position:relative}.sw input[type=radio],.opt input{width:1px!important;height:1px!important;min-height:0!important;padding:0!important;margin:0;border:0;inset:auto 50% 50% auto}
+html,body{overflow-x:clip}
 .opts{display:flex;flex-wrap:wrap;gap:8px}.opts.col{flex-direction:column}
 .opt{margin:0;font-weight:500;cursor:pointer}
 .opt input{position:absolute;opacity:0;pointer-events:none}
@@ -321,22 +323,6 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <p class="hint" style="margin-top:0">الصق هنا مفتاح Gemini الذي أنشأته من Google AI Studio. يُحفظ في هذا المتصفح فقط، ولا يُرفع إلى الموقع، ولا ترسله لأحد.</p>
       <label for="aiKey">مفتاح Gemini</label><input id="aiKey" type="password" autocomplete="off" placeholder="الصق المفتاح هنا">
       <div class="row"><button class="btn" id="aiKeySave">حفظ المفتاح</button><button class="btn sec" id="aiKeyDel">حذف المفتاح</button></div>
-    </div>
-    <h2 style="margin-top:28px">تثبيت تحديث</h2>
-    <div class="box" id="upBox">
-      <p class="hint" style="margin-top:0">اختر ملف التحديث الذي أرسله لك Claude، فترفعه اللوحة إلى الموقع وحدها. لا تثبّت ملفات من أي مصدر آخر.</p>
-      <div id="upSet" hidden>
-        <p class="hint"><b>أول مرة:</b> اختر كلمة سر خاصة بالتحديثات، 12 خانة على الأقل فيها أحرف وأرقام، ومختلفة عن كلمة سر الدخول. لا ترسلها لأحد، ولا تُكتب في أي ملف؛ يُحفظ منها أثر مشفّر فقط.</p>
-        <label for="upNew">كلمة سر التحديثات</label><input id="upNew" type="password" autocomplete="new-password">
-        <label for="upNew2">أعدها</label><input id="upNew2" type="password" autocomplete="new-password">
-        <div class="row"><button class="btn" id="upSetBtn">حفظ كلمة سر التحديثات</button></div>
-      </div>
-      <div id="upRun" hidden>
-        <label for="upFile">ملف التحديث (.zip)</label><input id="upFile" type="file" accept=".zip,application/zip">
-        <label for="upPass">كلمة سر التحديثات</label><input id="upPass" type="password" autocomplete="current-password">
-        <div class="row"><button class="btn" id="upCheck">فحص التحديث</button></div>
-        <div id="upList"></div>
-      </div>
     </div>
     <div class="row" style="margin-top:30px"><button class="btn sec" id="logout">تسجيل الخروج من هذا الجهاز</button></div>
   </div>
@@ -780,87 +766,6 @@ async function openShare(i){
     }
   };
 }
-// ---- تثبيت تحديث من ملف zip ----
-const UP_OK = /^(index\.html|admin\.html|defaults\.js|sw\.js|manifest\.json|tg\.py|logo-badge\.png|android-app\.zip|icon-[a-z0-9-]+\.png|apple-touch-icon\.png)$/;
-let upLock = null, upPlan = null;
-const bufB64 = buf => { const u = new Uint8Array(buf); let s = ""; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s); };
-async function upHash(pass, salt, iter){
-  const base = await crypto.subtle.importKey("raw", te.encode("amal-update|" + pass), "PBKDF2", false, ["deriveBits"]);
-  return toB64(await crypto.subtle.deriveBits({name:"PBKDF2", salt, iterations: iter, hash:"SHA-256"}, base, 256));
-}
-async function upLoad(){
-  try { const r = await getJson("update-lock.json"); upLock = r.data; } catch(e) { upLock = null; }
-  $("upSet").hidden = !!upLock; $("upRun").hidden = !upLock;
-}
-async function unzip(buf){
-  const v = new DataView(buf), u = new Uint8Array(buf), out = [];
-  let e = buf.byteLength - 22; while (e >= 0 && v.getUint32(e, true) !== 0x06054b50) e--;
-  if (e < 0) throw new Error("ليس ملف zip صالحًا");
-  let p = v.getUint32(e + 16, true); const n = v.getUint16(e + 10, true);
-  for (let k = 0; k < n; k++) {
-    if (v.getUint32(p, true) !== 0x02014b50) throw new Error("ملف zip تالف");
-    const method = v.getUint16(p + 10, true), csize = v.getUint32(p + 20, true), nlen = v.getUint16(p + 28, true), xlen = v.getUint16(p + 30, true), clen = v.getUint16(p + 32, true), off = v.getUint32(p + 42, true);
-    const name = td.decode(u.subarray(p + 46, p + 46 + nlen)); p += 46 + nlen + xlen + clen;
-    if (name.endsWith("/")) continue;
-    const start = off + 30 + v.getUint16(off + 26, true) + v.getUint16(off + 28, true), raw = u.slice(start, start + csize);
-    let data;
-    if (method === 0) data = raw.buffer;
-    else if (method === 8) data = await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer();
-    else throw new Error("طريقة ضغط غير مدعومة");
-    out.push({name: name.split("/").pop(), data});
-  }
-  return out;
-}
-async function blobSha(buf){
-  const h = te.encode("blob " + buf.byteLength + "\0"), all = new Uint8Array(h.length + buf.byteLength);
-  all.set(h); all.set(new Uint8Array(buf), h.length);
-  return [...new Uint8Array(await crypto.subtle.digest("SHA-1", all))].map(b => b.toString(16).padStart(2, "0")).join("");
-}
-$("upSetBtn").addEventListener("click", async () => {
-  const a = $("upNew").value, b = $("upNew2").value;
-  if (a.length < 12 || !/[0-9]/.test(a) || !/[^0-9\s]/.test(a)) return toast("كلمة السر يجب أن تكون 12 خانة على الأقل، فيها أحرف وأرقام.", 5000);
-  if (a !== b) return toast("كلمتا السر غير متطابقتين.", 4000);
-  try {
-    const cur = await getJson("update-lock.json"); if (cur.data) { toast("كلمة سر التحديثات محفوظة مسبقًا.", 4000); return upLoad(); }
-    toast("جارٍ الحفظ…", 0);
-    const salt = crypto.getRandomValues(new Uint8Array(16)), iter = 600000;
-    const lock = {v: 1, iter, salt: toB64(salt), hash: await upHash(a, salt, iter)};
-    await put("update-lock.json", b64enc(JSON.stringify(lock, null, 2) + "\n"), "كلمة سر التحديثات");
-    $("upNew").value = $("upNew2").value = ""; toast("حُفظت كلمة سر التحديثات ✅", 4000); upLoad();
-  } catch(e) { toast("لم تُحفظ. تحقق من الإنترنت وحاول مرة أخرى.", 5000); }
-});
-$("upCheck").addEventListener("click", async () => {
-  const f = $("upFile").files[0], pass = $("upPass").value; $("upList").innerHTML = ""; upPlan = null;
-  if (!f) return toast("اختر ملف التحديث أولًا.", 3000);
-  if (!upLock) return upLoad();
-  toast("جارٍ التحقق…", 0);
-  try {
-    if (await upHash(pass, fromB64(upLock.salt), upLock.iter) !== upLock.hash) return toast("كلمة سر التحديثات غير صحيحة.", 5000);
-    const files = await unzip(await f.arrayBuffer()), bad = files.filter(x => !UP_OK.test(x.name)), good = files.filter(x => UP_OK.test(x.name));
-    if (!good.length) return toast("هذا الملف لا يحتوي على ملفات الموقع.", 5000);
-    for (const x of good) {
-      let sha = null; try { sha = (await gh(x.name)).sha; } catch(e) { if (e.status !== 404) throw e; }
-      x.sha = sha; x.same = sha && sha === await blobSha(x.data);
-    }
-    upPlan = good.filter(x => !x.same);
-    $("upList").innerHTML = `<h3>ما سيتغيّر</h3><ul>${good.map(x => `<li>${esc(x.name)}: ${x.same ? "بلا تغيير" : x.sha ? "<b>سيُحدَّث</b>" : "<b>ملف جديد</b>"}</li>`).join("")}${bad.map(x => `<li>${esc(x.name)}: سيُتجاهل (ليس من ملفات الموقع)</li>`).join("")}</ul>`
-      + (upPlan.length ? `<div class="row"><button class="btn" id="upGo">تثبيت ${upPlan.length} ملف</button></div>` : `<p class="hint">موقعك محدَّث، لا شيء لتثبيته.</p>`);
-    toast("راجع القائمة ثم اضغط تثبيت.", 3000);
-  } catch(e) { toast("تعذّر فحص الملف: " + (e.message || e), 6000); }
-});
-$("upList").addEventListener("click", async e => {
-  if (e.target.id !== "upGo" || !upPlan) return;
-  const b = e.target; b.disabled = true;
-  try {
-    for (const [k, x] of upPlan.entries()) {
-      toast(`جارٍ رفع ${x.name} (${k + 1} من ${upPlan.length})…`, 0);
-      await put(x.name, bufB64(x.data), "تحديث: " + x.name, x.sha);
-    }
-    toast("تم تثبيت التحديث ✅ سيظهر خلال دقيقتين. حدّث الصفحة بعدها.", 8000);
-    $("upList").innerHTML = ""; $("upFile").value = ""; $("upPass").value = ""; upPlan = null;
-  } catch(err) { toast("توقف التثبيت قبل اكتماله. حاول مرة أخرى.", 6000); b.disabled = false; }
-});
-document.querySelector('[data-t="settings"]').addEventListener("click", upLoad);
 // ---- الذكاء الاصطناعي: اسم ووصف من صورة الموديل (Gemini) ----
 const aiKey = () => { try { return localStorage.getItem("amal-gemini") || ""; } catch(e) { return ""; } };
 $("aiKeySave").addEventListener("click", () => {
@@ -880,7 +785,7 @@ async function aiImage(){
 }
 $("aiBtn").addEventListener("click", async () => {
   const key = aiKey();
-  if (!key) { toast("أضف مفتاح Gemini أولًا من تبويب «الحساب».", 5000); return; }
+  if (!key) { toast("أضف مفتاح Gemini أولًا من تبويب «الإعدادات».", 5000); return; }
   if (!imgs.length) { toast("أضف صورة الموديل أولًا.", 4000); return; }
   const b = $("aiBtn"); b.disabled = true; toast("✨ جارٍ الكتابة…", 0);
   try {
@@ -909,7 +814,7 @@ $("aiBtn").addEventListener("click", async () => {
       if (r.ok) { j = res; break; }
       const msg = (res.error && res.error.message) || "";
       if (/location|region|country/i.test(msg) && /support/i.test(msg)) throw new Error("خدمة Gemini لا تقبل الطلبات من منطقتك حاليًا.");
-      if (r.status === 401 || r.status === 403 || /API key/i.test(msg)) throw new Error("رفضت Google المفتاح (" + r.status + "). أنشئ مفتاحًا جديدًا من AI Studio واحفظه في تبويب «الحساب».");
+      if (r.status === 401 || r.status === 403 || /API key/i.test(msg)) throw new Error("رفضت Google المفتاح (" + r.status + "). أنشئ مفتاحًا جديدًا من AI Studio واحفظه في تبويب «الإعدادات».");
       lastErr = r.status === 429 ? "limit" : r.status >= 500 || /demand|overloaded|unavailable/i.test(msg) ? "busy" : "other:" + r.status;
       if (r.status === 404 || r.status === 429 || r.status >= 500 || /demand|overloaded|unavailable|not found/i.test(msg)) { await new Promise(x => setTimeout(x, 1500)); continue; }
       throw new Error("ردّ Google بخطأ " + r.status + (msg ? ": " + msg.slice(0, 160) : ""));
