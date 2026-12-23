@@ -137,6 +137,21 @@ html,body{overflow-x:clip}
 .spPhone img{width:72px;height:72px;border-radius:18px;object-fit:cover;box-shadow:0 3px 10px #0002}
 .spPhone b{font-size:16px;margin-top:10px}.spPhone small{font-size:11px;opacity:.7}
 .spPhone i{width:22px;height:2px;background:var(--pa);margin-top:8px}
+/* أقسام قابلة للطي */
+details.acc{background:#fff;border:1px solid var(--line);border-radius:16px;margin-top:10px;overflow:hidden}
+details.acc>summary{list-style:none;display:flex;align-items:center;gap:12px;min-height:64px;padding:10px 16px;cursor:pointer}
+details.acc>summary::-webkit-details-marker{display:none}
+details.acc>summary i{font-style:normal;font-size:22px;width:40px;height:40px;display:grid;place-items:center;border-radius:12px;background:var(--accs);flex:none}
+details.acc>summary span{flex:1;display:flex;flex-direction:column;line-height:1.35}
+details.acc>summary small{color:var(--soft);font-size:13px}
+details.acc>summary::after{content:"‹";font-size:24px;color:var(--soft);transform:rotate(90deg);transition:transform .2s}
+details.acc[open]>summary::after{transform:rotate(-90deg)}
+details.acc>.box{border:0;border-top:1px solid var(--line);border-radius:0;box-shadow:none}
+details.sec{border-top:1px solid var(--line);margin-top:14px}
+details.sec>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:52px;font:800 16px Tajawal,sans-serif}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::after{content:"+";font-size:22px;color:var(--acc)}
+details.sec[open]>summary::after{content:"−"}
 .urow{margin-top:16px}
 .uh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .uh b{font-weight:700}.uh span{color:var(--soft);font-size:15px;text-align:end}
@@ -238,7 +253,7 @@ html,body{overflow-x:clip}
         </select>
         <button type="button" class="btn sec" id="bgUndo" hidden>↩️ تراجع</button>
       </div>
-      <p class="hint" style="margin-top:4px">يقصّ الأثاث ويضع خلفه خلفية معرض نظيفة. يعمل أفضل عندما تكون القطعة واضحة وبعيدة عن الحائط. أول مرة ينزّل أداة حجمها نحو 57 ميغابايت.</p>
+      <p class="hint" style="margin-top:4px">يضع خلف القطعة خلفية معرض نظيفة. أفضل نتيجة حين تكون القطعة بعيدة عن الحائط.</p>
       <input id="fFiles" type="file" accept="image/*" multiple hidden>
       <label for="fVideo">رابط فيديو (يوتيوب، فيسبوك، تيك توك)</label>
       <input id="fVideo" type="url" placeholder="https://...">
@@ -262,33 +277,28 @@ html,body{overflow-x:clip}
   <div id="lookCfg" class="cfg" hidden><div id="lookBody"></div><div class="savebar"><button class="btn" data-save>حفظ ونشر</button></div></div>
   <div id="contactCfg" class="cfg" hidden><div id="contactBody"></div><div class="savebar"><button class="btn" data-save>حفظ ونشر</button></div></div>
   <div id="settings" hidden>
-    <h2>حساب الدخول</h2>
+    <h2>الإعدادات</h2>
+    <details class="acc" open><summary><i aria-hidden="true">📊</i><span><b>الاستهلاك</b><small>المساحة وعدد الزيارات</small></span></summary>
+    <div class="box" id="useBox">
+      <p id="useSum" style="margin-top:0;font-weight:500">جارٍ الحساب…</p>
+      <div id="useRows"></div>
+      <div class="row" style="align-items:center;margin-top:14px"><button type="button" class="btn sec" id="useRefresh">تحديث</button><span class="hint" id="useWhen" style="margin:0"></span></div>
+    </div></details>
+    <details class="acc"><summary><i aria-hidden="true">📱</i><span><b>تطبيق الأندرويد</b><small>اسم التطبيق وأيقونته</small></span></summary>
     <div class="box">
-      <p style="margin-top:0" id="accState" class="hint"></p>
-      <label for="aPhone">رقم الهاتف</label>
-      <input id="aPhone" type="tel" inputmode="numeric" autocomplete="username" placeholder="09xxxxxxxx">
-      <label for="aPass">كلمة سر جديدة <span class="hint">(12 خانة على الأقل، أحرف وأرقام، ولا تستخدمها في أي مكان آخر)</span></label>
-      <input id="aPass" type="password" autocomplete="new-password">
-      <label for="aPass2">أعد كلمة السر</label>
-      <input id="aPass2" type="password" autocomplete="new-password">
-      <div class="row"><button class="btn" id="aSave">حفظ الحساب</button></div>
-    </div>
-    <h2 style="margin-top:28px">تطبيق الأندرويد</h2>
-    <div class="box">
-      <p class="hint" style="margin-top:0">غيّر اسم التطبيق وأيقونته كما تظهر على شاشة الهاتف. بعد الحفظ تُجهَّز نسخة جديدة خلال 3 إلى 5 دقائق.</p>
       <div style="display:flex;gap:14px;align-items:center">
         <img id="appIconPrev" alt="أيقونة التطبيق" style="width:84px;height:84px;border-radius:22px;object-fit:cover;border:1px solid var(--line);background:#fff;flex:none">
-        <div style="flex:1"><button type="button" class="btn sec" id="appIconPick">تغيير الأيقونة</button><p class="hint">صورة مربعة واضحة، مثل شعار المحل. تُقصّ من الوسط تلقائيًا.</p></div>
+        <div style="flex:1"><button type="button" class="btn sec" id="appIconPick">تغيير الأيقونة</button><p class="hint">صورة مربعة، مثل شعار المحل.</p></div>
       </div>
       <label for="appName">اسم التطبيق</label>
       <input id="appName" maxlength="30" placeholder="مفروشات الأمل">
       <input id="appIconFile" type="file" accept="image/*" hidden>
       <div class="row"><button class="btn" id="appSave">حفظ وتجهيز نسخة جديدة</button></div>
-      <p class="hint" id="appHint">بعد التجهيز: نزّل التطبيق من زر «حمّل تطبيق الأندرويد» في موقعك، وثبّته فوق القديم. تبقى بياناتك كما هي.</p>
-    </div>
-    <h2 style="margin-top:28px">شاشة فتح التطبيق</h2>
+      <p class="hint" id="appHint">تجهز النسخة خلال 3 إلى 5 دقائق. نزّلها من زر التطبيق في موقعك وثبّتها فوق القديمة.</p>
+    </div></details>
+    <details class="acc"><summary><i aria-hidden="true">🖼️</i><span><b>شاشة فتح التطبيق</b><small>ما يظهر عند فتح التطبيق</small></span></summary>
     <div class="box">
-      <p class="hint" style="margin-top:0">تظهر لثانية عند فتح التطبيق. تتغيّر تلقائيًا دون تثبيت نسخة جديدة: تظهر في المرة التالية التي يُفتح فيها التطبيق.</p>
+      <p class="hint" style="margin-top:0">تتغيّر وحدها في المرة التالية التي يُفتح فيها التطبيق.</p>
       <div class="spWrap"><div class="spPhone" id="spPrev"><img id="spPrevImg" alt=""><b id="spPrevT"></b><small id="spPrevS"></small><i></i></div></div>
       <label>لون الخلفية</label>
       <div class="sw" id="spBgs"></div>
@@ -298,25 +308,28 @@ html,body{overflow-x:clip}
       <div class="row" style="margin-top:0"><button type="button" class="btn sec" id="spPick">اختيار صورة</button><button type="button" class="btn sec" id="spIcon">استعمال أيقونة التطبيق</button></div>
       <input id="spFile" type="file" accept="image/*" hidden>
       <div class="row"><button class="btn" id="spSave">حفظ</button></div>
-    </div>
-    <h2 style="margin-top:28px">الاستهلاك</h2>
-    <div class="box" id="useBox">
-      <p id="useSum" style="margin-top:0;font-weight:500">جارٍ الحساب…</p>
-      <div id="useRows"></div>
-      <div class="row" style="align-items:center;margin-top:14px"><button type="button" class="btn sec" id="useRefresh">تحديث</button><span class="hint" id="useWhen" style="margin:0"></span></div>
-    </div>
-    <h2 style="margin-top:28px">نسخة احتياطية</h2>
+    </div></details>
+    <details class="acc"><summary><i aria-hidden="true">💾</i><span><b>نسخة احتياطية</b><small>تنزيل كل الصور والبيانات</small></span></summary>
     <div class="box">
-      <p class="hint" style="margin-top:0">ملف واحد (zip) فيه كل صور الموديلات بالشعار، والفيديوهات المرفوعة، وكل بيانات الموقع (الموديلات والإعدادات).</p>
       <div class="row"><button class="btn" id="bkDown">⬇️ تنزيل نسخة احتياطية على الجهاز</button><button class="btn sec" id="bkDrive">☁️ حفظ في Google Drive</button></div>
-      <p class="hint" id="bkHint">زر Drive يفتح قائمة المشاركة في هاتفك، اختر منها «Drive» (يعمل من متصفح Chrome).</p>
-    </div>
-    <h2 style="margin-top:28px">الذكاء الاصطناعي (Gemini)</h2>
+      <p class="hint" id="bkHint">كل الصور والفيديوهات والبيانات في ملف واحد. زر Drive يفتح المشاركة، فاختر «Drive». استعملهما من Chrome.</p>
+    </div></details>
+    <details class="acc"><summary><i aria-hidden="true">✨</i><span><b>مفتاح Gemini</b><small>مفتاح زر «اكتب لي»</small></span></summary>
     <div class="box">
-      <p class="hint" style="margin-top:0">الصق هنا مفتاح Gemini الذي أنشأته من Google AI Studio. يُحفظ في هذا المتصفح فقط، ولا يُرفع إلى الموقع، ولا ترسله لأحد.</p>
       <label for="aiKey">مفتاح Gemini</label><input id="aiKey" type="password" autocomplete="off" placeholder="الصق المفتاح هنا">
       <div class="row"><button class="btn" id="aiKeySave">حفظ المفتاح</button><button class="btn sec" id="aiKeyDel">حذف المفتاح</button></div>
-    </div>
+    </div></details>
+    <details class="acc"><summary><i aria-hidden="true">🔐</i><span><b>حساب الدخول</b><small>تغيير رقم الدخول أو كلمة السر</small></span></summary>
+    <div class="box">
+      <p style="margin-top:0" id="accState" class="hint"></p>
+      <label for="aPhone">رقم الهاتف</label>
+      <input id="aPhone" type="tel" inputmode="numeric" autocomplete="username" placeholder="09xxxxxxxx">
+      <label for="aPass">كلمة سر جديدة <span class="hint">(12 خانة على الأقل)</span></label>
+      <input id="aPass" type="password" autocomplete="new-password">
+      <label for="aPass2">أعد كلمة السر</label>
+      <input id="aPass2" type="password" autocomplete="new-password">
+      <div class="row"><button class="btn" id="aSave">حفظ الحساب</button></div>
+    </div></details>
     <div class="row" style="margin-top:30px"><button class="btn sec" id="logout">تسجيل الخروج من هذا الجهاز</button></div>
   </div>
 </section>
@@ -564,7 +577,26 @@ function renderCfg(){
     <div id="mapPick"></div>
     <div class="row"><button type="button" class="btn sec" id="myLoc">استخدم موقعي الحالي</button>${C.contact.map ? `<button type="button" class="btn sec" data-act="clear" data-p="contact.map">إزالة الموقع</button>` : ""}</div>
   </div>`;
+  ["contentBody","orderBody","contactBody"].forEach(id => foldSecs($(id)));
   initPick();
+}
+// كل عنوان فرعي يصبح قسمًا ينطوي، لتقصر الصفحة على الهاتف (ويُحفظ ما فتحته)
+const openSecs = new Set();
+const INNER_LISTS = ["الفئات", "الآراء", "الخطوات"]; // قوائم تتبع القسم الذي فوقها
+function foldSecs(root){
+  root.querySelectorAll(".box").forEach(box => {
+    let cur = null;
+    for (const n of [...box.childNodes]) {
+      if (n.nodeType === 1 && n.tagName === "H3" && cur && INNER_LISTS.includes(n.textContent.trim())) { const l = document.createElement("label"); l.textContent = n.textContent; n.replaceWith(l); cur.append(l); continue; }
+      if (n.nodeType === 1 && n.tagName === "H3") {
+        const title = n.textContent.trim();
+        cur = document.createElement("details"); cur.className = "sec"; cur.open = openSecs.has(title);
+        const sm = document.createElement("summary"); sm.textContent = title; cur.append(sm);
+        cur.addEventListener("toggle", function(){ if (this.open) { openSecs.add(title); if (this.querySelector("#mapPick") && pickMap) setTimeout(() => pickMap.invalidateSize(), 60); } else openSecs.delete(title); });
+        n.replaceWith(cur);
+      } else if (cur) cur.append(n);
+    }
+  });
 }
 let pickMap = null;
 function setLoc(lat, lng){ C.contact.map = {lat: +lat.toFixed(6), lng: +lng.toFixed(6)}; const y = scrollY; renderCfg(); scrollTo(0, y); toast("حُدد الموقع. اضغط \"حفظ ونشر\" ليظهر للزبائن.", 5000); }
