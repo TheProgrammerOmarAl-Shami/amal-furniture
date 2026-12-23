@@ -259,6 +259,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <input id="aPass2" type="password" autocomplete="new-password">
       <div class="row"><button class="btn" id="aSave">حفظ الحساب</button></div>
     </div>
+    <h2 style="margin-top:28px">تطبيق الأندرويد</h2>
+    <div class="box">
+      <p class="hint" style="margin-top:0">غيّر اسم التطبيق وأيقونته كما تظهر على شاشة الهاتف. بعد الحفظ تُجهَّز نسخة جديدة خلال 3 إلى 5 دقائق.</p>
+      <div style="display:flex;gap:14px;align-items:center">
+        <img id="appIconPrev" alt="أيقونة التطبيق" style="width:84px;height:84px;border-radius:22px;object-fit:cover;border:1px solid var(--line);background:#fff;flex:none">
+        <div style="flex:1"><button type="button" class="btn sec" id="appIconPick">تغيير الأيقونة</button><p class="hint">صورة مربعة واضحة، مثل شعار المحل. تُقصّ من الوسط تلقائيًا.</p></div>
+      </div>
+      <label for="appName">اسم التطبيق</label>
+      <input id="appName" maxlength="30" placeholder="مفروشات الأمل">
+      <input id="appIconFile" type="file" accept="image/*" hidden>
+      <div class="row"><button class="btn" id="appSave">حفظ وتجهيز نسخة جديدة</button></div>
+      <p class="hint" id="appHint">بعد التجهيز: نزّل التطبيق من زر «حمّل تطبيق الأندرويد» في موقعك، وثبّته فوق القديم. تبقى بياناتك كما هي.</p>
+    </div>
     <h2 style="margin-top:28px">عدّاد الزوار</h2>
     <div class="box">
       <p class="hint" style="margin-top:0">يحسب كم زائرًا دخل الموقع، وأيّ الموديلات فتحوها أكثر، وكم مرة ضغطوا «اطلب» عليها. يعمل عبر خدمة GoatCounter المجانية.</p>
@@ -413,7 +426,7 @@ async function load(){
   products = Array.isArray(a.data) ? a.data : []; pSha = a.sha;
   C = JSON.parse(JSON.stringify(DEF)); cSha = c.sha;
   if (c.data) merge(C, c.data); else if (b.data) merge(C.contact, {phone: b.data.phone, address: b.data.address, hours: b.data.hours});
-  renderList(); renderCfg(); gcShow(); toast("جاهز", 1200);
+  renderList(); renderCfg(); gcShow(); appLoad(); toast("جاهز", 1200);
   getJson("auth.json").then(a => { $("accState").textContent = a.data ? "✅ الحساب موجود. لتغيير الرقم أو كلمة السر املأ الحقول من جديد." : "لم تُنشئ حسابًا بعد. أدخل رقمك وكلمة سر لتدخل بهما من أي هاتف."; }).catch(()=>{});
 }
 async function saveProducts(msg){
@@ -1018,6 +1031,41 @@ $("gcSave").addEventListener("click", async () => {
     const r = await put("site.json", b64enc(JSON.stringify(remote, null, 2) + "\n"), code ? "تفعيل عدّاد الزوار" : "إيقاف عدّاد الزوار", cur.sha);
     cSha = r.content.sha; C.stats = remote.stats; gcShow();
     toast(code ? "✅ فُعِّل عدّاد الزوار. يبدأ العدّ خلال دقائق." : "أُوقف عدّاد الزوار.", 5000);
+  } catch(e) { toast("لم يُحفظ. تحقق من الإنترنت وحاول مرة أخرى.", 6000); }
+  finally { b.disabled = false; }
+});
+// ---- اسم التطبيق وأيقونته ----
+let appIconBlob = null;
+async function appLoad(){
+  $("appIconPrev").src = "icon-512.png?v=" + Date.now();
+  try { const a = await getJson("app.json"); $("appName").value = (a.data && a.data.name) || "مفروشات الأمل"; } catch(e) { $("appName").value = "مفروشات الأمل"; }
+}
+$("appIconPick").addEventListener("click", () => $("appIconFile").click());
+$("appIconFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f), side = Math.min(bmp.width, bmp.height);
+    const c = document.createElement("canvas"); c.width = c.height = 512;
+    const g = c.getContext("2d"); g.imageSmoothingQuality = "high";
+    g.drawImage(bmp, (bmp.width - side) / 2, (bmp.height - side) / 2, side, side, 0, 0, 512, 512);
+    appIconBlob = await new Promise(r => c.toBlob(r, "image/png"));
+    $("appIconPrev").src = URL.createObjectURL(appIconBlob);
+    toast("اضغط «حفظ وتجهيز نسخة جديدة» لاعتماد الأيقونة.", 4000);
+  } catch(err) { toast("تعذّر فتح الصورة. جرّب صورة أخرى (JPG أو PNG).", 5000); }
+});
+$("appSave").addEventListener("click", async () => {
+  const name = $("appName").value.replace(/[<>&"'\\]/g, "").trim().slice(0, 30);
+  if (!name) return toast("اكتب اسم التطبيق.", 3000);
+  const b = $("appSave"); b.disabled = true; toast("جارٍ الحفظ…", 0);
+  try {
+    if (appIconBlob) {
+      let sha = null; try { sha = (await gh("icon-512.png")).sha; } catch(e) {}
+      await put("icon-512.png", await blobB64(appIconBlob), "أيقونة جديدة للتطبيق", sha);
+      appIconBlob = null;
+    }
+    const cur = await getJson("app.json");
+    await put("app.json", b64enc(JSON.stringify({name, updated: new Date().toISOString()}, null, 2) + "\n"), "اسم التطبيق: " + name, cur.sha);
+    toast("✅ حُفظ. النسخة الجديدة تجهز خلال 3 إلى 5 دقائق، ثم نزّلها من موقعك وثبّتها فوق القديمة.", 9000);
   } catch(e) { toast("لم يُحفظ. تحقق من الإنترنت وحاول مرة أخرى.", 6000); }
   finally { b.disabled = false; }
 });
