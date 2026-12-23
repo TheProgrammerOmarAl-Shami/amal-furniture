@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /admin.html
+Disallow: /bg/
+
+Sitemap: https://theprogrammeromaral-shami.github.io/amal-furniture/sitemap.xml

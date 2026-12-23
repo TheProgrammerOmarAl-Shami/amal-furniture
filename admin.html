@@ -187,6 +187,13 @@ ol{padding-inline-start:20px}
       <input id="aPass2" type="password" autocomplete="new-password">
       <div class="row"><button class="btn" id="aSave">حفظ الحساب</button></div>
     </div>
+    <h2 style="margin-top:28px">عدّاد الزوار</h2>
+    <div class="box">
+      <p class="hint" style="margin-top:0">يحسب كم زائرًا دخل الموقع، وأيّ الموديلات فتحوها أكثر، وكم مرة ضغطوا «اطلب» عليها. يعمل عبر خدمة GoatCounter المجانية.</p>
+      <label for="gcCode">اسم العدّاد (Code)</label><input id="gcCode" dir="ltr" autocomplete="off" placeholder="مثال: amal-azaz">
+      <div class="row"><button class="btn" id="gcSave">حفظ</button><a class="btn sec" id="gcOpen" target="_blank" rel="noopener" hidden>📊 افتح الإحصائيات</a></div>
+      <p class="hint" id="gcHint"></p>
+    </div>
     <h2 style="margin-top:28px">نسخة احتياطية</h2>
     <div class="box">
       <p class="hint" style="margin-top:0">ملف واحد (zip) فيه كل صور الموديلات بالشعار، والفيديوهات المرفوعة، وكل بيانات الموقع (الموديلات والإعدادات).</p>
@@ -333,7 +340,7 @@ async function load(){
   products = Array.isArray(a.data) ? a.data : []; pSha = a.sha;
   C = JSON.parse(JSON.stringify(DEF)); cSha = c.sha;
   if (c.data) merge(C, c.data); else if (b.data) merge(C.contact, {phone: b.data.phone, address: b.data.address, hours: b.data.hours});
-  renderList(); renderCfg(); toast("جاهز", 1200);
+  renderList(); renderCfg(); gcShow(); toast("جاهز", 1200);
   getJson("auth.json").then(a => { $("accState").textContent = a.data ? "✅ الحساب موجود. لتغيير الرقم أو كلمة السر املأ الحقول من جديد." : "لم تُنشئ حسابًا بعد. أدخل رقمك وكلمة سر لتدخل بهما من أي هاتف."; }).catch(()=>{});
 }
 async function saveProducts(msg){
@@ -883,6 +890,25 @@ async function runBackup(mode){
 }
 $("bkDown").addEventListener("click", () => { if (window.AmalApp) return toast("التنزيل لا يعمل داخل التطبيق. افتح لوحة التحكم من متصفح Chrome.", 7000); runBackup("down"); });
 $("bkDrive").addEventListener("click", () => runBackup("drive"));
+// ---- عدّاد الزوار ----
+function gcShow(){
+  const code = String((C.stats && C.stats.goat) || "");
+  $("gcCode").value = code; $("gcOpen").hidden = !code; if (code) $("gcOpen").href = "https://" + code + ".goatcounter.com";
+  $("gcHint").textContent = code ? "العدّاد يعمل. الأرقام تظهر في صفحة الإحصائيات بعد أول زيارات." : "لم يُفعَّل بعد.";
+}
+$("gcSave").addEventListener("click", async () => {
+  const code = $("gcCode").value.trim().toLowerCase().replace(/^https?:\/\//, "").replace(/\.goatcounter\.com.*$/, "");
+  if (code && !/^[a-z0-9-]{2,50}$/.test(code)) return toast("اكتب اسم العدّاد فقط بالأحرف الإنجليزية، مثل amal-azaz", 5000);
+  const b = $("gcSave"); b.disabled = true; toast("جارٍ الحفظ…", 0);
+  try {
+    const cur = await getJson("site.json"), remote = cur.data || JSON.parse(JSON.stringify(C));
+    remote.stats = Object.assign({}, remote.stats, {goat: code});
+    const r = await put("site.json", b64enc(JSON.stringify(remote, null, 2) + "\n"), code ? "تفعيل عدّاد الزوار" : "إيقاف عدّاد الزوار", cur.sha);
+    cSha = r.content.sha; C.stats = remote.stats; gcShow();
+    toast(code ? "✅ فُعِّل عدّاد الزوار. يبدأ العدّ خلال دقائق." : "أُوقف عدّاد الزوار.", 5000);
+  } catch(e) { toast("لم يُحفظ. تحقق من الإنترنت وحاول مرة أخرى.", 6000); }
+  finally { b.disabled = false; }
+});
 $("addBtn").addEventListener("click", () => openEdit(-1));
 $("cancelBtn").addEventListener("click", () => show("list"));
 $("items").addEventListener("click", async e => {

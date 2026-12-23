@@ -238,7 +238,11 @@ def pages():
     keep = set()
     for i, p in enumerate(products):
         name = f"{mid(p)}.html"
-        keep.add(name)
+        names = [name]
+        k = key(p)
+        if re.fullmatch(r"p\d+\.jpg", k):  # روابط قديمة نُشرت قبل تصحيح مسار الصورة
+            names.append(hashlib.sha1(("img/" + k).encode("utf-8")).hexdigest()[:10] + ".html")
+        keep.update(names)
         img = next((x for x in (p.get("img") or []) if os.path.exists(x)), None) or \
             next((x.replace("img/", "") for x in (p.get("img") or []) if os.path.exists(x.replace("img/", ""))), "icon-512.png")
         title = html.escape(p.get("name") or "مفروشات الأمل")
@@ -246,7 +250,7 @@ def pages():
         if p.get("price"):
             desc_parts.append("السعر: " + p["price"])
         desc = html.escape(" — ".join(x for x in desc_parts if x)[:300] or "مفروشات الأمل، مدينة اعزاز")
-        target = f"../#model-{i}"
+        target = f"../#model-{mid(p)}"
         page = f"""<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -266,15 +270,64 @@ def pages():
 <script>location.replace("{target}")</script>
 </body></html>
 """
-        path = os.path.join("m", name)
-        old = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
-        if old != page:
-            with open(path, "w", encoding="utf-8") as f:
-                f.write(page)
+        for nm in names:
+            path = os.path.join("m", nm)
+            old = open(path, encoding="utf-8").read() if os.path.exists(path) else ""
+            if old != page:
+                with open(path, "w", encoding="utf-8") as f:
+                    f.write(page)
     for f in os.listdir("m"):
         if f.endswith(".html") and f not in keep:
             os.remove(os.path.join("m", f))
     print(f"صفحات المعاينة: {len(keep)}")
+    thumbs()
+    sitemap()
+
+
+def real(x):
+    return x if os.path.exists(x) else x.replace("img/", "") if os.path.exists(x.replace("img/", "")) else None
+
+
+def thumbs():
+    """صور مصغّرة (عرض 640) للصفحة الرئيسية في مجلد t/ ليفتح الموقع أسرع."""
+    products = load("products.json", [])
+    site = load("site.json", {}) or {}
+    paths = [x for p in products for x in (p.get("img") or [])]
+    if (site.get("hero") or {}).get("img"):
+        paths.append(site["hero"]["img"])
+    os.makedirs("t", exist_ok=True)
+    keep, made = set(), 0
+    for x in paths:
+        name = x.lstrip("/").replace("/", "_")
+        name = re.sub(r"\.\w+$", "", name) + ".jpg"
+        keep.add(name)
+        out = os.path.join("t", name)
+        f = real(x.lstrip("/"))
+        if not f or os.path.exists(out):
+            continue
+        try:
+            im = ImageOps.exif_transpose(Image.open(f)).convert("RGB")
+            im.thumbnail((640, 640))
+            im.save(out, "JPEG", quality=78, optimize=True, progressive=True)
+            made += 1
+        except Exception as e:
+            print("تعذّر تصغير", x, e)
+    for f in os.listdir("t"):
+        if f not in keep:
+            os.remove(os.path.join("t", f))
+    print(f"صور مصغّرة جديدة: {made}")
+
+
+def sitemap():
+    day = time.strftime("%Y-%m-%d")
+    body = f'''<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>{SITE}</loc><lastmod>{day}</lastmod><changefreq>weekly</changefreq></url>
+</urlset>
+'''
+    old = open("sitemap.xml", encoding="utf-8").read() if os.path.exists("sitemap.xml") else ""
+    if old.split("<lastmod>")[0] != body.split("<lastmod>")[0] or not old:
+        open("sitemap.xml", "w", encoding="utf-8").write(body)
 
 
 if __name__ == "__main__":
