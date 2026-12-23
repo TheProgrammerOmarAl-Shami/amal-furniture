@@ -318,11 +318,14 @@ def thumbs():
     print(f"صور مصغّرة جديدة: {made}")
 
 
+CANON = "https://amal-furniture.mafroshat-alamal.workers.dev/"  # العنوان المسجّل في Google Search Console
+
+
 def sitemap():
     day = time.strftime("%Y-%m-%d")
     body = f'''<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-<url><loc>{SITE}</loc><lastmod>{day}</lastmod><changefreq>weekly</changefreq></url>
+<url><loc>{CANON}</loc><lastmod>{day}</lastmod><changefreq>weekly</changefreq></url>
 </urlset>
 '''
     old = open("sitemap.xml", encoding="utf-8").read() if os.path.exists("sitemap.xml") else ""
