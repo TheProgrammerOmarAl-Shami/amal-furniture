@@ -2,9 +2,16 @@
  "/models/isnet_quint8": {
   "chunks": [
    {
-    "name": "isnet_quint8.onnx",
+    "name": "isnet_quint8.part0",
     "offsets": [
      0,
+     22171218
+    ]
+   },
+   {
+    "name": "isnet_quint8.part1",
+    "offsets": [
+     22171218,
      44342436
     ]
    }

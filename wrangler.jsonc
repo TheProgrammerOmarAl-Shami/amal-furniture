@@ -1,0 +1,8 @@
+// نشر الموقع على Cloudflare (موقع ثابت بلا بناء). GitHub Pages يبقى يعمل كما هو.
+{
+  "name": "amal-furniture",
+  "compatibility_date": "2026-12-23",
+  "assets": {
+    "directory": "."
+  }
+}

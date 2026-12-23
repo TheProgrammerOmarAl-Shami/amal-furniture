@@ -1,0 +1,14 @@
+# ملفات لا تُنشر على Cloudflare (أدوات وأسرار ونسخ قديمة)
+.git
+.github
+.assetsignore
+wrangler.jsonc
+node_modules
+__pycache__
+README.md
+tg.py
+tg-state.json
+pages.yml
+android-app.zip
+مجلد جديد (6)
+bg/isnet_quint8.onnx
