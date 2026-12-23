@@ -130,6 +130,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .opt input:focus-visible+span{outline:2px solid var(--acc)}
 .opt .bgw::before,.opt .bgc::before,.opt .bgs::before{content:"";width:18px;height:18px;border-radius:50%;border:1px solid #0002}
 .opt .bgw::before{background:#fff}.opt .bgc::before{background:#f4efe7}.opt .bgs::before{background:#efefec}
+.urow{margin-top:16px}
+.uh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.uh b{font-weight:700}.uh span{color:var(--soft);font-size:15px;text-align:end}
+.ubar{height:10px;border-radius:999px;background:color-mix(in srgb,var(--acc) 10%,#eee);margin-top:8px;overflow:hidden}
+.ubar i{display:block;height:100%;border-radius:999px;background:var(--acc);margin-inline-start:auto;margin-inline-end:0}
+.ubar i{margin:0}
+.ubar i.mid{background:#d08a1f}.ubar i.hi{background:#b3261e}
 .lookPrev{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px;background:var(--pb);font-family:var(--pf),Tajawal,sans-serif}
 .lp-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #0000000f;background:#fff}
 .lp-h span{width:26px;height:26px;border-radius:50%;border:1px solid #0001}
@@ -271,6 +278,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <input id="appIconFile" type="file" accept="image/*" hidden>
       <div class="row"><button class="btn" id="appSave">حفظ وتجهيز نسخة جديدة</button></div>
       <p class="hint" id="appHint">بعد التجهيز: نزّل التطبيق من زر «حمّل تطبيق الأندرويد» في موقعك، وثبّته فوق القديم. تبقى بياناتك كما هي.</p>
+    </div>
+    <h2 style="margin-top:28px">الاستهلاك</h2>
+    <div class="box" id="useBox">
+      <p id="useSum" style="margin-top:0;font-weight:500">جارٍ الحساب…</p>
+      <div id="useRows"></div>
+      <div class="row" style="align-items:center;margin-top:14px"><button type="button" class="btn sec" id="useRefresh">تحديث</button><span class="hint" id="useWhen" style="margin:0"></span></div>
     </div>
     <h2 style="margin-top:28px">عدّاد الزوار</h2>
     <div class="box">
@@ -426,7 +439,7 @@ async function load(){
   products = Array.isArray(a.data) ? a.data : []; pSha = a.sha;
   C = JSON.parse(JSON.stringify(DEF)); cSha = c.sha;
   if (c.data) merge(C, c.data); else if (b.data) merge(C.contact, {phone: b.data.phone, address: b.data.address, hours: b.data.hours});
-  renderList(); renderCfg(); gcShow(); appLoad(); toast("جاهز", 1200);
+  renderList(); renderCfg(); gcShow(); appLoad(); loadUsage(); toast("جاهز", 1200);
   getJson("auth.json").then(a => { $("accState").textContent = a.data ? "✅ الحساب موجود. لتغيير الرقم أو كلمة السر املأ الحقول من جديد." : "لم تُنشئ حسابًا بعد. أدخل رقمك وكلمة سر لتدخل بهما من أي هاتف."; }).catch(()=>{});
 }
 async function saveProducts(msg){
@@ -1069,6 +1082,49 @@ $("appSave").addEventListener("click", async () => {
   } catch(e) { toast("لم يُحفظ. تحقق من الإنترنت وحاول مرة أخرى.", 6000); }
   finally { b.disabled = false; }
 });
+// ---- الاستهلاك: أرقام حقيقية مقابل حدود الخدمات المجانية ----
+// Cloudflare Workers (المجاني): 20,000 ملف لكل نسخة، و25 ميغابايت لأكبر ملف، وطلبات الملفات الثابتة غير محدودة.
+// GitHub: يُنصح أن يبقى المستودع أقل من 1 غيغابايت.
+const NOT_PUBLISHED = [/^\.github\//, /^worker\//, /^مجلد جديد \(6\)\//, /^bg\/isnet_quint8\.onnx$/, /^(tg\.py|tg-state\.json|pages\.yml|android-app\.zip|README\.md|wrangler\.jsonc|\.assetsignore)$/];
+const fmtMB = b => b >= 1073741824 ? (b / 1073741824).toFixed(2) + " غيغابايت" : (b / 1048576).toFixed(1) + " ميغابايت";
+const fmtN = n => Number(n).toLocaleString("en-US");
+function useRow(label, val, max, txt){
+  const pct = Math.min(100, max ? val / max * 100 : 0);
+  return `<div class="urow"><div class="uh"><b>${label}</b><span>${txt}</span></div>${max ? `<div class="ubar"><i style="width:${Math.max(pct, 1.5)}%" class="${pct > 85 ? "hi" : pct > 60 ? "mid" : ""}"></i></div>` : ""}</div>`;
+}
+async function loadUsage(){
+  $("useSum").textContent = "جارٍ الحساب…"; $("useRefresh").disabled = true;
+  try {
+    const H = {"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json"};
+    const base = `https://api.github.com/repos/${OWNER}/${REPO}`;
+    const [repo, tree] = await Promise.all([
+      fetch(base, {headers: H}).then(r => r.ok ? r.json() : null).catch(() => null),
+      fetch(`${base}/git/trees/${BRANCH}?recursive=1&t=${Date.now()}`, {headers: H}).then(r => r.ok ? r.json() : null).catch(() => null)
+    ]);
+    const files = ((tree && tree.tree) || []).filter(x => x.type === "blob");
+    const pub = files.filter(x => !NOT_PUBLISHED.some(re => re.test(x.path)));
+    const big = pub.filter(x => !/^bg\//.test(x.path)).reduce((a, b) => (b.size > (a ? a.size : -1) ? b : a), null);
+    const media = files.filter(x => /^(img|t)\/|^p\d+\.jpg$/.test(x.path) || /\.(mp4|webm|mov)$/i.test(x.path)).reduce((a, b) => a + b.size, 0);
+    const repoBytes = repo && repo.size ? repo.size * 1024 : files.reduce((a, b) => a + b.size, 0);
+    const rows = [], pcts = [];
+    if (pub.length) { rows.push(useRow("ملفات الموقع المنشورة", pub.length, 20000, `${fmtN(pub.length)} من 20,000`)); pcts.push(pub.length / 20000); }
+    if (big) { rows.push(useRow("أكبر صورة أو فيديو", big.size, 26214400, `${fmtMB(big.size)} من 25 ميغابايت`)); pcts.push(big.size / 26214400); }
+    if (repoBytes) { rows.push(useRow("مساحة التخزين (GitHub)", repoBytes, 1073741824, `${fmtMB(repoBytes)} من 1 غيغابايت`)); pcts.push(repoBytes / 1073741824); }
+    if (media) rows.push(useRow("منها صور وفيديوهات الموديلات", 0, 0, fmtMB(media)));
+    rows.push(useRow("زيارات الزبائن للموقع", 0, 0, "غير محدودة مجانًا"));
+    const code = C.stats && C.stats.goat;
+    if (code) {
+      const v = await fetch(`https://${code}.goatcounter.com/counter/TOTAL.json?t=${Date.now()}`).then(r => r.ok ? r.json() : null).catch(() => null);
+      rows.push(useRow("عدد الزيارات", 0, 0, v && v.count != null ? String(v.count) : `<a href="https://${code}.goatcounter.com" target="_blank" rel="noopener">افتح العدّاد</a>`));
+    }
+    $("useRows").innerHTML = rows.join("");
+    const worst = Math.max(0, ...pcts);
+    $("useSum").textContent = !pcts.length ? "تعذّر قراءة الأرقام الآن." : worst < .6 ? "المساحة كافية، ولا داعي لأي ترقية الآن." : worst < .85 ? "المساحة جيدة، لكن راقبها مع إضافة موديلات كثيرة." : "اقتربت من الحد. احذف الفيديوهات الكبيرة أو ارفعها على يوتيوب.";
+    $("useWhen").textContent = "حُسبت الآن.";
+  } catch(e) { $("useSum").textContent = "تعذّر الحساب. تحقق من الإنترنت واضغط تحديث."; }
+  finally { $("useRefresh").disabled = false; }
+}
+$("useRefresh").addEventListener("click", loadUsage);
 $("addBtn").addEventListener("click", () => openEdit(-1));
 $("cancelBtn").addEventListener("click", () => show("list"));
 $("items").addEventListener("click", async e => {
