@@ -550,7 +550,7 @@ $("newCatAdd").addEventListener("click", async () => {
   finally { btn.disabled = false; }
 });
 // ---- زر انشر: يجهّز الصور والنص للنشر في واتساب وفيسبوك والحالات ----
-const siteBase = () => "https://amal-furniture.mafroshat-alamal.workers.dev/"; // عنوان الموقع الدائم (Cloudflare)
+const siteBase = () => location.href.replace(/admin\.html.*$/, "").replace(/[?#].*$/, "");
 // رابط صفحة المعاينة الثابتة للموديل (تولّدها GitHub تلقائيًا بعد كل حفظ)
 const pKey = p => (p.img||[])[0] || p.videoFile || p.video || p.name || "";
 async function modelLink(i){
