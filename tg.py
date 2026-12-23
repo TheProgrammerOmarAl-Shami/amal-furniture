@@ -261,10 +261,10 @@ def pages():
 <meta property="og:title" content="{title}">
 <meta property="og:description" content="{desc}">
 <meta property="og:image" content="{SITE}{img}">
-<meta property="og:url" content="{SITE}m/{name}">
+<meta property="og:url" content="{SITE}m/{name[:-5]}">
 <meta name="twitter:card" content="summary_large_image">
 <meta http-equiv="refresh" content="0; url={target}">
-<link rel="canonical" href="{SITE}m/{name}">
+<link rel="canonical" href="{SITE}m/{name[:-5]}">
 </head><body style="font-family:sans-serif;text-align:center;padding:40px">
 <p><a href="{target}">{title}</a></p>
 <script>location.replace("{target}")</script>

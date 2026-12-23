@@ -760,7 +760,7 @@ $("f").addEventListener("submit", e => {
 });
 
 // ===== المشاركة =====
-const modelUrl = n => location.origin + location.pathname + (pid[n] ? "m/" + pid[n] + ".html" : "#model-" + n);
+const modelUrl = n => location.origin + location.pathname.replace(/[^/]*$/, "") + (pid[n] ? "m/" + pid[n] : "#model-" + n);
 $("grid").addEventListener("click", async e => {
   const b = e.target.closest(".share"); if (!b) return;
   const p = products[+b.dataset.s], url = modelUrl(+b.dataset.s), text = p.name + " - " + (C.brand || "");

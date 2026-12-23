@@ -722,8 +722,9 @@ const siteBase = () => "https://amal-furniture.mafroshat-alamal.workers.dev/"; /
 const pKey = p => (p.img||[])[0] || p.videoFile || p.video || p.name || "";
 async function modelLink(i){
   const h = [...new Uint8Array(await crypto.subtle.digest("SHA-1", te.encode(pKey(products[i]))))].map(b => b.toString(16).padStart(2,"0")).join("").slice(0,10);
-  const url = siteBase() + "m/" + h + ".html";
-  const ok = await fetch(url, {method:"HEAD", cache:"no-store"}).then(r => r.ok).catch(() => false);
+  const url = siteBase() + "m/" + h; // بدون .html: Cloudflare يحوّل إليها على أي حال
+  // نتحقق من وجود الصفحة في المستودع نفسه (يعمل من أي عنوان فُتحت منه اللوحة)
+  const ok = await gh("m/" + h + ".html").then(() => true).catch(() => false);
   return ok ? url : siteBase() + "#model-" + i;
 }
 function shareText(i, link){
