@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>لوحة تحكم مفروشات الأمل</title>
-<meta name="theme-color" content="#4a1224">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon-192.png">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@700&family=Tajawal:wght@400;500;700;800&family=Cairo:wght@700;800&family=Almarai:wght@400;800&display=swap" rel="stylesheet">
 <style>
 :root{--wine:#6b1d33;--wine2:#4a1224;--gold:#e3a72f;--bg:#fbf7f2;--ink:#2a1418;--soft:#6d5559;--line:#eadfd6;--card:#fff}
 *{box-sizing:border-box;min-width:0}
@@ -70,6 +70,76 @@ textarea{min-height:90px}
 .box{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
 ol{padding-inline-start:20px}
 [hidden]{display:none!important}
+
+/* ===== تصميم هادئ للوحة التحكم ===== */
+:root{--acc:#8b5e3c;--wine:var(--acc);--wine2:var(--acc);--gold:var(--acc);--bg:#f7f6f4;--ink:#1f1d1b;--soft:#6b6661;--line:#e8e4df;--card:#fff;--accs:color-mix(in srgb,var(--acc) 10%,#fff)}
+body{background:var(--bg);font-family:Tajawal,Tahoma,sans-serif}
+header{background:#fff;color:var(--ink);border-bottom:1px solid var(--line);padding:12px 16px}
+header b{font:800 18px Tajawal,sans-serif}
+header a{color:var(--acc);font-size:15px}
+h2{font:800 20px Tajawal,sans-serif;margin:20px 0 10px}
+.cfg h3{font:800 16px Tajawal,sans-serif;color:var(--ink);margin:22px 0 6px}
+.box{border-radius:16px;border:1px solid var(--line);box-shadow:0 1px 2px #0000000a}
+.btn{border-radius:12px;background:var(--acc);font-weight:700}
+.btn.sec,.btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line)}
+.btn.gold{background:var(--acc);color:#fff}
+input,select,textarea{border:1px solid var(--line);border-radius:12px;background:#fff}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);outline:0;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 18%,transparent)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--acc)}
+.tabs{gap:6px}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:6px;background:#fff;color:var(--ink);border:1px solid var(--line);font-weight:700}
+.tabs button i{font-style:normal}
+.tabs button[aria-pressed=true]{background:var(--accs);color:var(--acc);border-color:var(--acc)}
+.tabs button[aria-pressed=false]{background:#fff;color:var(--soft);border:1px solid var(--line)}
+@media(max-width:700px){
+  main{padding-bottom:96px}
+  .tabs{position:fixed;bottom:0;left:0;right:0;z-index:8;margin:0;background:#fff;border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));flex-wrap:nowrap;gap:2px;box-shadow:0 -4px 16px #0000000d}
+  .tabs button{flex:1 1 0;flex-direction:column;gap:0;min-height:54px;padding:2px;border:0!important;background:transparent!important;font-size:11.5px;border-radius:10px}
+  .tabs button i{font-size:20px;line-height:1.2;filter:grayscale(1);opacity:.6}
+  .tabs button[aria-pressed=true]{color:var(--acc);background:var(--accs)!important}
+  .tabs button[aria-pressed=true] i{filter:none;opacity:1}
+  .savebar{bottom:84px}
+}
+.item{border-radius:14px;border:1px solid var(--line);box-shadow:0 1px 2px #0000000a}
+.item{display:grid;grid-template-columns:88px minmax(0,1fr);gap:10px 12px;align-items:center;padding:10px}
+.item img{width:88px;height:66px}
+.item .t b{font-size:16px;line-height:1.35}
+.item .t span{font-size:13px}
+.item .a{grid-column:1/-1;display:flex;gap:6px;justify-content:stretch;border-top:1px solid var(--line);padding-top:10px}
+.item .a button{flex:1 1 0;min-height:40px;padding:0 6px;font-size:14px}
+.item img{border-radius:10px}
+.item .a button{border:1px solid var(--line);border-radius:10px;background:#fff}
+.lrow{background:#fff;border-radius:12px}
+.add{border:1.5px dashed var(--line);color:var(--acc);border-radius:12px}
+.savebar .btn{box-shadow:0 6px 20px #0002}
+#msg{background:#1f1d1b;border-radius:12px}
+.imgs .first{background:var(--acc);color:#fff}
+/* المظهر */
+.sw{display:flex;flex-wrap:wrap;gap:12px}
+.sw label{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;font-weight:500;cursor:pointer;width:62px;text-align:center}
+.sw input[type=radio]{position:absolute;opacity:0;pointer-events:none}
+.sw span{width:44px;height:44px;border-radius:50%;box-shadow:0 0 0 1px #0002;display:block}
+.sw input:checked+span{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--ink)}
+.sw small{font-size:12px;color:var(--soft);line-height:1.3}
+.sw input[type=color]{width:44px;height:44px;border-radius:50%;padding:0;border:1px dashed #0004;overflow:hidden}
+.opts{display:flex;flex-wrap:wrap;gap:8px}.opts.col{flex-direction:column}
+.opt{margin:0;font-weight:500;cursor:pointer}
+.opt input{position:absolute;opacity:0;pointer-events:none}
+.opt span{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 16px;border:1px solid var(--line);border-radius:12px;background:#fff}
+.opt input:checked+span{border-color:var(--acc);background:var(--accs);color:var(--acc);font-weight:700}
+.opt input:focus-visible+span{outline:2px solid var(--acc)}
+.opt .bgw::before,.opt .bgc::before,.opt .bgs::before{content:"";width:18px;height:18px;border-radius:50%;border:1px solid #0002}
+.opt .bgw::before{background:#fff}.opt .bgc::before{background:#f4efe7}.opt .bgs::before{background:#efefec}
+.lookPrev{border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:14px;background:var(--pb);font-family:var(--pf),Tajawal,sans-serif}
+.lp-h{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid #0000000f;background:#fff}
+.lp-h span{width:26px;height:26px;border-radius:50%;border:1px solid #0001}
+.lp-b{padding:16px 14px}
+.lp-b small{color:var(--pa);font-weight:700}
+.lp-b strong{display:block;font-size:20px;margin:4px 0 12px;font-weight:800}
+.lp-c{display:flex;gap:10px;align-items:center;background:#fff;border:1px solid #00000012;border-radius:var(--pr);padding:8px}
+.lp-c i{width:64px;height:48px;border-radius:calc(var(--pr) - 4px);background:linear-gradient(135deg,#d9d4cd,#bfb8ae)}
+.lp-c b{display:block;font-size:15px}
+.lp-c em{display:inline-block;font-style:normal;background:var(--pa);color:#fff;padding:2px 12px;border-radius:calc(var(--pr) - 4px);font-size:13px;margin-top:4px}
 </style>
 </head>
 <body>
@@ -105,11 +175,12 @@ ol{padding-inline-start:20px}
 
 <section id="app" hidden>
   <div class="tabs">
-    <button class="btn" data-t="list" aria-pressed="true">الموديلات</button>
-    <button class="btn" data-t="content" aria-pressed="false">محتوى الموقع</button>
-    <button class="btn" data-t="orderCfg" aria-pressed="false">فصّل طقمك</button>
-    <button class="btn" data-t="contactCfg" aria-pressed="false">التواصل والروابط</button>
-    <button class="btn" data-t="settings" aria-pressed="false">الحساب</button>
+    <button class="btn" data-t="list" aria-pressed="true"><i aria-hidden="true">🛋️</i><span>الموديلات</span></button>
+    <button class="btn" data-t="content" aria-pressed="false"><i aria-hidden="true">📝</i><span>المحتوى</span></button>
+    <button class="btn" data-t="lookCfg" aria-pressed="false"><i aria-hidden="true">🎨</i><span>المظهر</span></button>
+    <button class="btn" data-t="orderCfg" aria-pressed="false"><i aria-hidden="true">📐</i><span>التفصيل</span></button>
+    <button class="btn" data-t="contactCfg" aria-pressed="false"><i aria-hidden="true">📞</i><span>التواصل</span></button>
+    <button class="btn" data-t="settings" aria-pressed="false"><i aria-hidden="true">⚙️</i><span>الإعدادات</span></button>
   </div>
 
   <div id="list">
@@ -174,6 +245,7 @@ ol{padding-inline-start:20px}
 
   <div id="content" class="cfg" hidden><div id="contentBody"></div><div class="savebar"><button class="btn" data-save>حفظ ونشر</button></div></div>
   <div id="orderCfg" class="cfg" hidden><div id="orderBody"></div><div class="savebar"><button class="btn" data-save>حفظ ونشر</button></div></div>
+  <div id="lookCfg" class="cfg" hidden><div id="lookBody"></div><div class="savebar"><button class="btn" data-save>حفظ ونشر</button></div></div>
   <div id="contactCfg" class="cfg" hidden><div id="contactBody"></div><div class="savebar"><button class="btn" data-save>حفظ ونشر</button></div></div>
   <div id="settings" hidden>
     <h2>حساب الدخول</h2>
@@ -309,7 +381,7 @@ const blobB64 = b => new Promise((res, rej) => { const f = new FileReader(); f.o
 const stamp = () => Date.now().toString(36) + Math.random().toString(36).slice(2,6);
 
 // ---- عرض ----
-function show(id){ for (const s of ["list","edit","settings","content","orderCfg","contactCfg"]) $(s).hidden = s !== id; document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === (id==="edit"?"list":id))); scrollTo(0,0); }
+function show(id){ for (const s of ["list","edit","settings","content","lookCfg","orderCfg","contactCfg"]) $(s).hidden = s !== id; document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-pressed", b.dataset.t === (id==="edit"?"list":id))); scrollTo(0,0); }
 function renderList(){
   $("items").innerHTML = products.length ? products.map((p,i) => `<div class="item">
     <img src="${esc(imgSrc((p.img||[])[0]))}" onerror="${fallback}" alt="">
@@ -333,6 +405,7 @@ function openEdit(i){
   renderImgs(); renderVid(); show("edit");
 }
 
+function applyAdminLook(){ const a = C.look && /^#[0-9a-f]{6}$/i.test(C.look.accent||"") ? C.look.accent : "#8b5e3c"; document.documentElement.style.setProperty("--acc", a); }
 // ---- تحميل ----
 async function load(){
   toast("جارٍ التحميل…", 0);
@@ -375,13 +448,51 @@ const rIn = (path, ph) => `<input data-b="${path}" value="${esc(getP(path))}" pl
 const SHAPES = [["classic","كنب كلاسيك"],["sofa","صوفا"],["corner","زاوية"],["floor","طراريح أرضية"]];
 const FTYPES = [["category","اختيار القسم (مع المعاينة)"],["colors","اختيار اللون"],["select","قائمة خيارات"],["text","نص قصير"],["number","رقم"],["textarea","نص طويل"]];
 const LTYPES = [["whatsapp","واتساب"],["telegram","تيليغرام"],["facebook","فيسبوك"],["instagram","إنستغرام"],["tiktok","تيك توك"],["youtube","يوتيوب"],["link","رابط آخر"]];
+const ACCENTS = [["#8b5e3c","بني جوزي"],["#5f6f52","زيتوني"],["#2f4a6d","كحلي"],["#b5563c","تراكوتا"],["#6b1d33","خمري"],["#3d3d3d","فحمي"],["#b08d57","ذهبي هادئ"],["#4f7c7a","أخضر بحري"]];
+const radio = (path, opts, cls) => `<div class="opts ${cls||""}">${opts.map(([v,t,extra]) => `<label class="opt"><input type="radio" name="r-${path}" data-b="${path}" data-re="1" value="${v}" ${(getP(path)||opts[0][0])===v?"checked":""}><span ${extra||""}>${t}</span></label>`).join("")}</div>`;
+function renderLook(){
+  C.look = C.look || {}; C.ui = C.ui || {}; C.announce = C.announce || {};
+  const acc = /^#[0-9a-f]{6}$/i.test(C.look.accent||"") ? C.look.accent : "#8b5e3c";
+  const F = {tajawal:"Tajawal",cairo:"Cairo",almarai:"Almarai",kufi:"Reem Kufi"};
+  const bgs = {white:"#ffffff",warm:"#fbf8f3",stone:"#f6f6f4"}, rad = {sharp:"6px",soft:"14px",round:"22px"};
+  $("lookBody").innerHTML = `<h2>المظهر</h2>
+  <div class="lookPrev" style="--pa:${acc};--pb:${bgs[C.look.bg]||"#fff"};--pr:${rad[C.look.radius]||"14px"};--pf:'${F[C.look.font]||"Tajawal"}'">
+    <div class="lp-h"><b>${esc(C.brand||"مفروشات الأمل")}</b><span></span></div>
+    <div class="lp-b"><small>معاينة سريعة</small><strong>أطقم كنب تُفصَّل على ذوقك</strong><div class="lp-c"><i></i><div><b>طقم زاوية رمادي</b><em>اطلب الآن</em></div></div></div>
+  </div>
+  <div class="box">
+    <h3>اللون المميّز</h3><p class="hint">لون واحد للأزرار واللمسات الصغيرة. باقي الموقع أبيض وهادئ.</p>
+    <div class="sw">${ACCENTS.map(([h,n]) => `<label title="${n}"><input type="radio" name="r-acc" data-b="look.accent" data-re="1" value="${h}" ${acc===h?"checked":""}><span style="background:${h}"></span><small>${n}</small></label>`).join("")}
+      <label title="لون آخر"><input type="color" data-b="look.accent" value="${acc}" aria-label="اختر لونًا آخر"><small>لون آخر</small></label></div>
+    <h3>لون الخلفية</h3>
+    ${radio("look.bg", [["white","أبيض",'class="bgw"'],["warm","كريمي دافئ",'class="bgc"'],["stone","رمادي فاتح",'class="bgs"']])}
+    <h3>نوع الخط</h3>
+    ${radio("look.font", [["tajawal","تجوّل: بسيط وواضح",'style="font-family:Tajawal"'],["cairo","القاهرة: عصري",'style="font-family:Cairo"'],["almarai","المراعي: ناعم",'style="font-family:Almarai"'],["kufi","كوفي للعناوين: مميّز",'style="font-family:\'Reem Kufi\'"']], "col")}
+    <h3>شكل الزوايا</h3>
+    ${radio("look.radius", [["soft","ناعمة"],["sharp","حادّة"],["round","دائرية أكثر"]])}
+    <h3>الحركة في الموقع</h3>
+    ${radio("look.motion", [["calm","هادئة (مستحسن)"],["off","بدون حركة"],["on","حركات أكثر"]])}
+    <h3>الوضع الليلي</h3>
+    ${sel("theme","عند فتح الموقع",[["auto","حسب جهاز الزبون"],["light","نهاري دائمًا"],["dark","ليلي دائمًا"]])}
+    <p class="hint">يستطيع الزبون التبديل بنفسه من زر القمر أعلى الموقع.</p>
+  </div>
+  <h2>إعدادات إضافية</h2>
+  <div class="box">
+    <h3>شريط إعلان أعلى الموقع</h3>
+    <label class="chk"><input type="checkbox" data-b="announce.show" data-kind="bool" ${C.announce.show?"checked":""}>إظهار الشريط</label>
+    <input data-b="announce.text" value="${esc(C.announce.text||"")}" placeholder="مثلًا: خصم 10% على أطقم الزاوية حتى نهاية الشهر">
+    <h3>القسم الذي يراه الزبون أولًا</h3>
+    ${radio("ui.firstMode", [["auto","تلقائي"],["sale","🛒 المعروض للبيع"],["gallery","🖼️ من أعمالنا"]])}
+    <h3>زر واتساب العائم</h3>
+    ${chk("ui.waFloat","إظهار زر واتساب الأخضر في زاوية الشاشة")}
+  </div>`;
+}
 function renderCfg(){
+  renderLook(); applyAdminLook();
   $("contentBody").innerHTML = `<h2>محتوى الموقع</h2><div class="box">
     ${inp("brand","اسم المحل")}
-    ${sel("theme","الوضع الافتراضي للموقع",[["auto","تلقائي حسب جهاز الزبون"],["light","نهاري"],["dark","ليلي"]])}
-    <p class="hint">يستطيع الزبون أيضًا التبديل بنفسه من زر القمر/الشمس أعلى الموقع.</p>
     <h3>أقسام الصفحة الظاهرة</h3>
-    ${chk("sections.strip","شريط المزايا الذهبي")}${chk("sections.parade","الشريط المتحرك للكنبات")}${chk("sections.products","الموديلات")}${chk("sections.prices","فئات الأسعار")}${chk("sections.steps","كيف تطلب؟")}${chk("sections.reviews","آراء الزبائن")}${chk("sections.order","فصّل طقمك")}${chk("sections.contact","تواصل معنا")}
+    ${chk("sections.strip","شريط المزايا")}${chk("sections.parade","الشريط المتحرك للكنبات")}${chk("sections.products","الموديلات")}${chk("sections.prices","فئات الأسعار")}${chk("sections.steps","كيف تطلب؟")}${chk("sections.reviews","آراء الزبائن")}${chk("sections.order","فصّل طقمك")}${chk("sections.contact","تواصل معنا")}
     <h3>الواجهة (الترحيب)</h3>
     ${inp("hero.title","العنوان الكبير","","textarea")}${inp("hero.text","النص تحت العنوان","","textarea")}
     ${inp("hero.btn1","نص الزر الأول")}${inp("hero.btn2","نص زر واتساب")}
@@ -454,6 +565,7 @@ document.querySelector("main").addEventListener("input", e => {
   const el = e.target, path = el.dataset.b; if (!path) return;
   let v = el.dataset.kind === "bool" ? el.checked : el.dataset.kind === "lines" ? el.value.split("\n").map(x => x.trim()).filter(Boolean) : el.value;
   setP(path, v);
+  if (el.type === "color" && path === "look.accent") { applyAdminLook(); const lp = document.querySelector(".lookPrev"); if (lp) lp.style.setProperty("--pa", v); document.querySelectorAll('input[name="r-acc"]').forEach(r => r.checked = false); }
   if (el.dataset.re) { const y = scrollY; renderCfg(); scrollTo(0, y); }
 });
 document.querySelector("main").addEventListener("click", e => {

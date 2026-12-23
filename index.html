@@ -19,12 +19,12 @@
 <meta property="og:url" content="https://amal-furniture.mafroshat-alamal.workers.dev/">
 <meta name="claude:search" content="موقع متجر مفروشات عربي لعرض الكنب والصوفايات وأطقم الزاوية والطراريح. يتصفح الزبون المنتجات حسب القسم ويطلب أي قطعة أو تفصيلاً حسب المقاس واللون برسالة واتساب جاهزة. تصميم بلون خمري مخملي مع صور حقيقية للأطقم وعارض صور مكبّر.">
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#4a1224">
+<meta name="theme-color" content="#ffffff">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@600;700&family=Tajawal:wght@400;500;700;800&family=Cairo:wght@500;700;800&family=Almarai:wght@400;700;800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#fbf7f2,#1a0f13);
@@ -268,12 +268,103 @@ footer .social a{background:#ffffff10;min-height:40px}
 
 .mapbtn{margin-top:12px}
 
+
+/* ===================== التصميم الهادئ (2026-12) =====================
+   ألوان محايدة وخلفية فاتحة ولون مميّز واحد يختاره صاحب المحل من لوحة التحكم */
+:root{
+  --acc:#8b5e3c; --acc-ink:#fff;
+  --acc-soft:color-mix(in srgb,var(--acc) 12%,var(--card));
+  --bg:light-dark(#ffffff,#121212); --card:light-dark(#ffffff,#1b1b1b);
+  --ink:light-dark(#1f1d1b,#eeeae6); --soft:light-dark(#6b6661,#a8a29c);
+  --line:light-dark(#ebe7e2,#2a2826); --linen:light-dark(#f7f5f2,#171615);
+  --r:14px; --hfont:"Tajawal"; --bfont:"Tajawal";
+  --wine:var(--acc); --wine2:var(--acc); --gold:var(--acc);
+}
+:root[data-bg=warm]{--bg:light-dark(#fbf8f3,#14120f);--card:light-dark(#fffdf9,#1c1a17);--linen:light-dark(#f4efe7,#191714);--line:light-dark(#ebe3d8,#2b2723)}
+:root[data-bg=stone]{--bg:light-dark(#f6f6f4,#121212);--card:light-dark(#ffffff,#1b1b1b);--linen:light-dark(#efefec,#171717);--line:light-dark(#e4e4e0,#2a2a2a)}
+:root[data-radius=sharp]{--r:6px}:root[data-radius=round]{--r:22px}
+body{font-family:var(--bfont),Tajawal,"Segoe UI",Tahoma,sans-serif;font-size:16.5px;letter-spacing:0}
+h1,h2,h3,.logo{font-family:var(--hfont),Tajawal,sans-serif;font-weight:800;letter-spacing:-.01em}
+h2{font-size:clamp(26px,3.4vw,36px)}
+.btn{border-radius:calc(var(--r) - 2px);font-weight:700;min-height:48px}
+.gold,.btn.gold{background:var(--acc);color:var(--acc-ink)}
+.btn.ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+.btn:hover{transform:none;filter:brightness(.96)}
+/* الشريط العلوي */
+header{background:color-mix(in srgb,var(--bg) 92%,transparent);color:var(--ink);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+.logo{font-size:21px;color:var(--ink)}
+.logo svg rect{fill:var(--acc)}.logo svg rect:nth-child(2){fill:color-mix(in srgb,var(--acc) 55%,#fff)}
+nav a{color:var(--soft)}nav a:hover{background:var(--linen);color:var(--ink)}
+.owner,.tgl,.mapbtn-h{border:1px solid var(--line);color:var(--ink);background:transparent}
+@media(max-width:520px){header .wrap{gap:8px}.logo{font-size:19px}.owner,.tgl,.mapbtn-h{width:40px;height:40px;min-height:0}}
+.owner:hover,.tgl:hover,.mapbtn-h:hover{background:var(--linen);color:var(--ink);border-color:var(--line)}
+/* الواجهة */
+.hero{background:var(--linen);color:var(--ink)}
+.hero h1{color:var(--ink);font-size:clamp(32px,5vw,50px);line-height:1.2}
+.hero p{color:var(--soft);font-size:18px}
+.hero .eyebrow{color:var(--acc);font-size:15px;opacity:1}
+.hero .ghost{color:var(--ink);border-color:var(--line)}
+.hero .hsocial .lbl,.hsocial .lbl{color:var(--soft)}
+.heroimg{border-radius:var(--r) var(--r) 0 0;box-shadow:0 -4px 24px #0000000f;animation:none}
+.floaters{display:none}
+.hero .txt>*{animation-duration:.5s}
+/* شريط المزايا والشريط المتحرك */
+.strip{background:var(--bg);color:var(--ink);border-bottom:1px solid var(--line);font-size:15.5px}
+.strip .wrap{font-weight:500}.strip svg{color:var(--acc);animation:none}
+.parade{background:var(--bg);color:var(--soft);border-bottom:1px solid var(--line);padding-block:10px}
+.parade span{font:700 16px var(--hfont),Tajawal,sans-serif}.parade svg{width:44px;opacity:.75;animation:none!important}
+/* الموديلات */
+.tabs button{border-radius:999px;border:1px solid var(--line);font-weight:500}
+.tabs button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.modes button{border-radius:var(--r);border:1px solid var(--line);min-height:58px;font-size:17px}
+.modes button[aria-pressed=true]{background:var(--acc-soft);border-color:var(--acc);color:var(--ink)}
+.modes button[aria-pressed=true] small{color:var(--acc)}
+.card{border-radius:var(--r);border:1px solid var(--line);box-shadow:none}
+.card:hover{transform:none;box-shadow:0 8px 24px #0000000d}
+.card:hover .pic img{transform:scale(1.02)}
+.card .pic{aspect-ratio:4/3;background:var(--linen)}
+.card .pic img{height:100%;object-fit:cover}
+.card h3{font-size:19px;line-height:1.35}
+.card .body{padding:14px 16px 16px;gap:6px}
+.tag{color:var(--acc);background:var(--acc-soft)}
+:root[data-theme=dark] .tag,:root[data-theme=dark] .price{color:var(--acc)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag,:root:not([data-theme=light]) .price{color:color-mix(in srgb,var(--acc) 60%,#fff)}}
+.price{color:var(--ink);font-size:18px}
+.card .pic .sale{background:#fff;color:#1f7a45;box-shadow:0 1px 4px #0002}
+.card .pic .done{background:#000000a6;color:#fff;font-weight:500}
+.badge{background:var(--acc);color:var(--acc-ink);animation:none;box-shadow:none}
+.share{border-radius:calc(var(--r) - 2px);border:1px solid var(--line)}
+.share:hover{border-color:var(--acc);color:var(--acc)}
+.acts .btn.wa{background:#1f9d55}
+/* الأقسام الداكنة سابقًا صارت فاتحة */
+.steps{background:var(--linen)}
+.st b{background:var(--acc-soft);color:var(--acc);animation:none;font-family:var(--hfont),Tajawal,sans-serif}
+.prices{background:var(--bg);color:var(--ink)}
+.prices h2{color:var(--ink)}.prices .sub{color:var(--soft)}
+.tier{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.tier:hover{transform:none;background:var(--card)}
+.tier h3{color:var(--acc);font-family:var(--hfont),Tajawal,sans-serif}
+.tier .rng small,.tier p{color:var(--soft)}
+.rev{border-radius:var(--r)}.rev::before{color:var(--acc);opacity:.25}.rev .stars{color:#d9a21b}
+.preview{border-radius:var(--r)}
+.colors button[aria-pressed=true]{box-shadow:0 0 0 3px var(--acc)}
+.contact{background:var(--linen);color:var(--ink);border-top:1px solid var(--line)}
+.contact h3{color:var(--acc)}.contact p{color:var(--soft)}.contact .num{color:var(--ink)}
+.contact .social a:not([class*="s-"]){background:var(--card);color:var(--ink);border:1px solid var(--line)}
+footer{background:var(--bg);color:var(--soft);border-top:1px solid var(--line)}
+.float{animation:none;box-shadow:0 6px 18px #0003}
+/* الحركات (يمكن إيقافها من الإعدادات) */
+#announce{background:var(--acc);color:var(--acc-ink);text-align:center;font-weight:700;font-size:15px;padding:8px 16px;line-height:1.5}
+:root[data-motion=off] *{animation:none!important}
+:root[data-motion=off] .card.pre{opacity:1;transform:none}
+:root[data-motion=on] .floaters{display:block}:root[data-motion=on] .floaters svg{opacity:.08}
 </style>
 <script src="defaults.js"></script>
 <script>try{var t=localStorage.getItem("amal-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 
+<div id="announce" hidden></div>
 <header>
   <div class="wrap">
     <a class="logo" href="#top">
@@ -500,6 +591,21 @@ const sun = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true">
 const moon = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14.5A9 9 0 1 1 9.5 3a7 7 0 0 0 11.5 11.5z" fill="currentColor"/></svg>';
 function isDark(){ const t = document.documentElement.dataset.theme; return t ? t === "dark" : matchMedia("(prefers-color-scheme: dark)").matches; }
 function themeIcon(){ $("themeBtn").innerHTML = isDark() ? sun : moon; }
+const LOOK_FONTS = {tajawal: "Tajawal", cairo: "Cairo", almarai: "Almarai", kufi: "Reem Kufi"};
+function applyLook(){
+  const L = C.look || {}, r = document.documentElement;
+  const acc = /^#[0-9a-f]{6}$/i.test(L.accent || "") ? L.accent : "#8b5e3c";
+  r.style.setProperty("--acc", acc);
+  // لون النص فوق اللون المميّز: أبيض أو داكن حسب فتحة اللون
+  const n = parseInt(acc.slice(1), 16), lum = (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) / 255;
+  r.style.setProperty("--acc-ink", lum > 0.62 ? "#1f1d1b" : "#fff");
+  r.style.setProperty("--hfont", '"' + (LOOK_FONTS[L.font] || "Tajawal") + '"');
+  r.style.setProperty("--bfont", '"' + (L.font === "kufi" ? "Tajawal" : (LOOK_FONTS[L.font] || "Tajawal")) + '"');
+  r.dataset.bg = ["white", "warm", "stone"].includes(L.bg) ? L.bg : "white";
+  r.dataset.radius = ["sharp", "soft", "round"].includes(L.radius) ? L.radius : "soft";
+  r.dataset.motion = L.motion === "on" ? "on" : L.motion === "off" ? "off" : "calm";
+  const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = getComputedStyle(document.body).backgroundColor || "#ffffff";
+}
 function applyDefaultTheme(){ let saved = null; try { saved = localStorage.getItem("amal-theme"); } catch(e) {} if (!saved) { if (C.theme === "light" || C.theme === "dark") document.documentElement.dataset.theme = C.theme; else delete document.documentElement.dataset.theme; } themeIcon(); }
 $("themeBtn").addEventListener("click", () => { const t = isDark() ? "light" : "dark"; document.documentElement.dataset.theme = t; try { localStorage.setItem("amal-theme", t); } catch(e) {} themeIcon(); });
 
@@ -564,14 +670,18 @@ function renderPage(){
   $("social").innerHTML = soc; $("social2").innerHTML = soc;
   $("social3").innerHTML = links.length ? `<span class="lbl">تابعنا:</span>` + soc : "";
   renderMap();
-  applyDefaultTheme();
+  applyLook(); applyDefaultTheme();
+  const an = $("announce"), at = String((C.announce && C.announce.text) || "").trim();
+  an.hidden = !(C.announce && C.announce.show && at); an.textContent = at;
+  document.querySelector(".float").hidden = !!(C.ui && C.ui.waFloat === false);
   renderTabs(); renderGrid();
 }
 
 // ===== المنتجات =====
 function renderModes(){
   const nSale = products.filter(isSale).length, nGal = products.length - nSale;
-  if (!modeChosen) curMode = nSale ? "sale" : "gallery";
+  const fm = (C.ui && C.ui.firstMode) || "auto";
+  if (!modeChosen) curMode = fm === "gallery" ? "gallery" : fm === "sale" && nSale ? "sale" : nSale ? "sale" : "gallery";
   $("modes").className = "modes";
   $("modes").innerHTML = `<button type="button" data-m="sale" aria-pressed="${curMode==="sale"}">🛒 معروض للبيع<small>${nSale} قطعة جاهزة</small></button><button type="button" data-m="gallery" aria-pressed="${curMode==="gallery"}">🖼️ من أعمالنا<small>${nGal} عمل مُسلَّم</small></button>`;
   txt("modeTxt", curMode === "sale" ? "قطع جاهزة موجودة في المعرض الآن، تستطيع شراءها واستلامها مباشرة." : "نماذج فصّلناها وسلّمناها لزبائننا. أعجبك موديل؟ اطلب مثله بالمقاس واللون الذي تريد.");
