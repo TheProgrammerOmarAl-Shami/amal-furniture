@@ -130,6 +130,11 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .opt input:focus-visible+span{outline:2px solid var(--acc)}
 .opt .bgw::before,.opt .bgc::before,.opt .bgs::before{content:"";width:18px;height:18px;border-radius:50%;border:1px solid #0002}
 .opt .bgw::before{background:#fff}.opt .bgc::before{background:#f4efe7}.opt .bgs::before{background:#efefec}
+.spWrap{display:flex;justify-content:center;margin:6px 0 4px}
+.spPhone{width:180px;height:320px;border-radius:26px;border:6px solid #1f1d1b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;padding:12px;text-align:center}
+.spPhone img{width:72px;height:72px;border-radius:18px;object-fit:cover;box-shadow:0 3px 10px #0002}
+.spPhone b{font-size:16px;margin-top:10px}.spPhone small{font-size:11px;opacity:.7}
+.spPhone i{width:22px;height:2px;background:var(--pa);margin-top:8px}
 .urow{margin-top:16px}
 .uh{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
 .uh b{font-weight:700}.uh span{color:var(--soft);font-size:15px;text-align:end}
@@ -278,6 +283,19 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
       <input id="appIconFile" type="file" accept="image/*" hidden>
       <div class="row"><button class="btn" id="appSave">حفظ وتجهيز نسخة جديدة</button></div>
       <p class="hint" id="appHint">بعد التجهيز: نزّل التطبيق من زر «حمّل تطبيق الأندرويد» في موقعك، وثبّته فوق القديم. تبقى بياناتك كما هي.</p>
+    </div>
+    <h2 style="margin-top:28px">شاشة فتح التطبيق</h2>
+    <div class="box">
+      <p class="hint" style="margin-top:0">تظهر لثانية عند فتح التطبيق. تتغيّر تلقائيًا دون تثبيت نسخة جديدة: تظهر في المرة التالية التي يُفتح فيها التطبيق.</p>
+      <div class="spWrap"><div class="spPhone" id="spPrev"><img id="spPrevImg" alt=""><b id="spPrevT"></b><small id="spPrevS"></small><i></i></div></div>
+      <label>لون الخلفية</label>
+      <div class="sw" id="spBgs"></div>
+      <label for="spTitle">العنوان</label><input id="spTitle" maxlength="40" placeholder="مفروشات الأمل">
+      <label for="spSub">سطر تحت العنوان <span class="hint">(اختياري)</span></label><input id="spSub" maxlength="60" placeholder="كنب · صوفايات · أطقم زاوية · طراريح">
+      <label>الصورة</label>
+      <div class="row" style="margin-top:0"><button type="button" class="btn sec" id="spPick">اختيار صورة</button><button type="button" class="btn sec" id="spIcon">استعمال أيقونة التطبيق</button></div>
+      <input id="spFile" type="file" accept="image/*" hidden>
+      <div class="row"><button class="btn" id="spSave">حفظ</button></div>
     </div>
     <h2 style="margin-top:28px">الاستهلاك</h2>
     <div class="box" id="useBox">
@@ -439,7 +457,7 @@ async function load(){
   products = Array.isArray(a.data) ? a.data : []; pSha = a.sha;
   C = JSON.parse(JSON.stringify(DEF)); cSha = c.sha;
   if (c.data) merge(C, c.data); else if (b.data) merge(C.contact, {phone: b.data.phone, address: b.data.address, hours: b.data.hours});
-  renderList(); renderCfg(); gcShow(); appLoad(); loadUsage(); toast("جاهز", 1200);
+  renderList(); renderCfg(); gcShow(); appLoad(); spLoad(); loadUsage(); toast("جاهز", 1200);
   getJson("auth.json").then(a => { $("accState").textContent = a.data ? "✅ الحساب موجود. لتغيير الرقم أو كلمة السر املأ الحقول من جديد." : "لم تُنشئ حسابًا بعد. أدخل رقمك وكلمة سر لتدخل بهما من أي هاتف."; }).catch(()=>{});
 }
 async function saveProducts(msg){
@@ -1125,6 +1143,51 @@ async function loadUsage(){
   finally { $("useRefresh").disabled = false; }
 }
 $("useRefresh").addEventListener("click", loadUsage);
+// ---- شاشة فتح التطبيق ----
+const SP_BGS = [["#ffffff","أبيض"],["#f7f3ee","كريمي"],["#f1f1ef","رمادي فاتح"],["acc","اللون المميّز"],["#1b1b1b","داكن"]];
+let spImgBlob = null, spImgUrl = null, spImgClear = false;
+function spState(){ C.splash = C.splash || {}; return C.splash; }
+function spBgVal(){ const v = spState().bg || "#ffffff"; return v; }
+function spRender(){
+  const s = spState(), acc = (C.look && /^#[0-9a-f]{6}$/i.test(C.look.accent||"")) ? C.look.accent : "#8b5e3c";
+  const cur = s.bgKey || (SP_BGS.find(x => x[0] === s.bg) ? s.bg : "#ffffff");
+  $("spBgs").innerHTML = SP_BGS.map(([v,n]) => `<label title="${n}"><input type="radio" name="r-sp" value="${v}" ${cur===v?"checked":""}><span style="background:${v==="acc"?acc:v}"></span><small>${n}</small></label>`).join("");
+  const bg = cur === "acc" ? acc : cur, light = (() => { const n = parseInt(bg.slice(1),16); return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255)) > 160; })();
+  const pv = $("spPrev"); pv.style.background = bg; pv.style.color = light ? "#1f1d1b" : "#fff"; pv.style.setProperty("--pa", acc);
+  $("spPrevT").textContent = $("spTitle").value || "مفروشات الأمل";
+  $("spPrevS").textContent = $("spSub").value;
+  $("spPrevImg").src = spImgUrl || (s.img && !spImgClear ? imgSrc(s.img) : "icon-512.png?v=" + Date.now());
+}
+function spLoad(){ const s = spState(); $("spTitle").value = s.title || "مفروشات الأمل"; $("spSub").value = s.sub != null ? s.sub : "كنب · صوفايات · أطقم زاوية · طراريح"; spRender(); }
+$("spBgs").addEventListener("change", e => { const v = e.target.value; spState().bgKey = v; spRender(); });
+$("spTitle").addEventListener("input", spRender); $("spSub").addEventListener("input", spRender);
+$("spPick").addEventListener("click", () => $("spFile").click());
+$("spIcon").addEventListener("click", () => { spImgBlob = null; spImgUrl = null; spImgClear = true; spRender(); });
+$("spFile").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+  try {
+    const bmp = await createImageBitmap(f), side = Math.min(bmp.width, bmp.height), c = document.createElement("canvas"); c.width = c.height = 600;
+    c.getContext("2d").drawImage(bmp, (bmp.width-side)/2, (bmp.height-side)/2, side, side, 0, 0, 600, 600);
+    spImgBlob = await new Promise(r => c.toBlob(r, "image/jpeg", .9)); spImgUrl = URL.createObjectURL(spImgBlob); spImgClear = false; spRender();
+  } catch(err) { toast("تعذّر فتح الصورة.", 4000); }
+});
+$("spSave").addEventListener("click", async () => {
+  const b = $("spSave"); b.disabled = true; toast("جارٍ الحفظ…", 0);
+  try {
+    const s = spState(), acc = (C.look && /^#[0-9a-f]{6}$/i.test(C.look.accent||"")) ? C.look.accent : "#8b5e3c";
+    const key = s.bgKey || s.bg || "#ffffff", bg = key === "acc" ? acc : key;
+    let img = spImgClear ? "" : (s.img || "");
+    if (spImgBlob) { img = "img/splash-" + Date.now().toString(36) + ".jpg"; await put(img, await blobB64(spImgBlob), "صورة شاشة فتح التطبيق"); }
+    const cur = await getJson("site.json"), remote = cur.data || JSON.parse(JSON.stringify(C));
+    remote.splash = {bg, bgKey: key, title: $("spTitle").value.trim().slice(0,40) || "مفروشات الأمل", sub: $("spSub").value.trim().slice(0,60), img};
+    const r = await put("site.json", b64enc(JSON.stringify(remote, null, 2) + "\n"), "شاشة فتح التطبيق", cur.sha);
+    cSha = r.content.sha; C.splash = remote.splash; spImgBlob = null; spImgUrl = null; spImgClear = false;
+    // نفس اللون لشاشة البداية عند تثبيت الموقع من المتصفح
+    try { const m = await getJson("manifest.json"); if (m.data && m.data.background_color !== bg) { m.data.background_color = bg; m.data.theme_color = bg; await put("manifest.json", b64enc(JSON.stringify(m.data, null, 2) + "\n"), "لون شاشة البداية", m.sha); } } catch(e) {}
+    spRender(); toast("✅ حُفظت. تظهر الشاشة الجديدة في المرة التالية التي تفتح فيها التطبيق.", 7000);
+  } catch(e) { toast("لم يُحفظ. تحقق من الإنترنت وحاول مرة أخرى.", 6000); }
+  finally { b.disabled = false; }
+});
 $("addBtn").addEventListener("click", () => openEdit(-1));
 $("cancelBtn").addEventListener("click", () => show("list"));
 $("items").addEventListener("click", async e => {
