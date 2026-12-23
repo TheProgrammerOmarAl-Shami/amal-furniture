@@ -2,7 +2,7 @@ name: Android app
 on:
   workflow_dispatch:
   push:
-    paths: ['android-app.zip', 'icon-512.png', '.github/workflows/apk.yml']
+    paths: ['android-app.zip', 'icon-512.png', 'app.json', '.github/workflows/apk.yml']
 permissions:
   contents: write
 jobs:
@@ -24,6 +24,7 @@ jobs:
           echo "$KEY" | base64 -d > android/app/amal.jks
           mkdir -p android/app/src/main/res/mipmap-xxxhdpi
           cp icon-512.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+          cp app.json android/app.json 2>/dev/null || true
           cd android && gradle assembleRelease --no-daemon
           cp app/build/outputs/apk/release/app-release.apk ../amal.apk
       - uses: actions/upload-artifact@v4
