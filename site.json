@@ -198,5 +198,8 @@
     "text": "حمّل تطبيق الأندرويد",
     "url": "https://github.com/TheProgrammerOmarAl-Shami/amal-furniture/releases/latest/download/amal.apk"
   },
-  "footer": "© جميع الحقوق محفوظة  مفروشات الأمل (أبو حسن)"
+  "footer": "© جميع الحقوق محفوظة  مفروشات الأمل (أبو حسن)",
+  "stats": {
+    "goat": "amal-azaz"
+  }
 }
