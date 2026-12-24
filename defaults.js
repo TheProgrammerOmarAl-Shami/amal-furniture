@@ -2,6 +2,7 @@
 window.AMAL_DEFAULTS = {
   brand: "مفروشات الأمل",
   theme: "auto", // auto | light | dark
+  place: { city: "إعزاز", alt: "اعزاز", region: "حلب" }, // المدينة: تظهر في عنوان الموقع ونتائج Google
   sections: { strip: true, parade: true, products: true, prices: true, steps: true, reviews: true, order: true, contact: true },
   hero: {
     title: "أطقم كنب وزوايا وطراريح، تُفصَّل على ذوقك",

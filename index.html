@@ -4,20 +4,22 @@
 <meta charset="utf-8">
 <script>/* الموقع انتقل إلى عنوان جديد: من يفتح العنوان القديم يُنقل تلقائيًا */if(/github\.io$/.test(location.hostname))location.replace("https://amal-furniture.mafroshat-alamal.workers.dev/"+location.search+location.hash)</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!--SEO:START (يكتبه tg.py من site.json: اسم المحل والمدينة)-->
 <title>مفروشات الأمل في إعزاز | كنب وصوفايات وأطقم زاوية وطراريح</title>
-<meta name="description" content="مفروشات الأمل في مدينة إعزاز (اعزاز)، ريف حلب: كنب وصوفايات وأطقم زاوية وطراريح، تفصيل حسب الطلب بالمقاس والقماش واللون، مع التوصيل والتركيب. اطلب عبر واتساب.">
-<meta name="keywords" content="مفروشات الأمل, مفروشات الأمل إعزاز, مفروشات الأمل اعزاز, مفروشات إعزاز, مفروشات اعزاز, كنب إعزاز, كنب اعزاز, صوفايات, طقم زاوية, طراريح, مفروشات الأمل, مفروشات سوريا">
+<meta name="description" content="مفروشات الأمل في مدينة إعزاز (اعزاز)، محافظة حلب: كنب وصوفايات وأطقم زاوية وطراريح، تفصيل حسب الطلب بالمقاس والقماش واللون، مع التوصيل والتركيب. اطلب عبر واتساب.">
+<meta name="keywords" content="مفروشات الأمل, مفروشات الأمل إعزاز, مفروشات الأمل اعزاز, مفروشات إعزاز, مفروشات اعزاز, كنب إعزاز, كنب اعزاز, صوفايات, طقم زاوية, طراريح, مفروشات سوريا">
 <link rel="canonical" href="https://amal-furniture.mafroshat-alamal.workers.dev/">
 <meta name="robots" content="index,follow,max-image-preview:large">
 <meta property="og:locale" content="ar_SY">
 <meta property="og:site_name" content="مفروشات الأمل">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"مفروشات الأمل","alternateName":["مفروشات الأمل إعزاز","Amal Furniture"],"url":"https://amal-furniture.mafroshat-alamal.workers.dev/"}</script>
-<script type="application/ld+json" id="ldStore">{"@context":"https://schema.org","@type":"FurnitureStore","name":"مفروشات الأمل","url":"https://amal-furniture.mafroshat-alamal.workers.dev/","image":"https://amal-furniture.mafroshat-alamal.workers.dev/p5.jpg","logo":"https://amal-furniture.mafroshat-alamal.workers.dev/icon-512.png","telephone":"+963959219308","address":{"@type":"PostalAddress","addressLocality":"إعزاز","addressRegion":"حلب","addressCountry":"SY"},"areaServed":["إعزاز","اعزاز"],"alternateName":["مفروشات الأمل إعزاز","مفروشات الأمل اعزاز"],"priceRange":"$$"}</script>
+<script type="application/ld+json" id="ldStore">{"@context":"https://schema.org","@type":"FurnitureStore","name":"مفروشات الأمل","url":"https://amal-furniture.mafroshat-alamal.workers.dev/","image":"https://amal-furniture.mafroshat-alamal.workers.dev/p5.jpg","logo":"https://amal-furniture.mafroshat-alamal.workers.dev/icon-512.png","address":{"@type":"PostalAddress","addressLocality":"إعزاز","addressRegion":"حلب","addressCountry":"SY"},"areaServed":["إعزاز","اعزاز"],"alternateName":["مفروشات الأمل إعزاز","مفروشات الأمل اعزاز"],"priceRange":"$$","telephone":"+963959219308"}</script>
 <meta property="og:type" content="website">
 <meta property="og:title" content="مفروشات الأمل">
 <meta property="og:description" content="مفروشات الأمل في إعزاز: كنب وصوفايات وأطقم زاوية وطراريح بتفصيل حسب الطلب.">
 <meta property="og:image" content="https://amal-furniture.mafroshat-alamal.workers.dev/p5.jpg">
 <meta property="og:url" content="https://amal-furniture.mafroshat-alamal.workers.dev/">
+<!--SEO:END-->
 <meta name="claude:search" content="موقع متجر مفروشات عربي لعرض الكنب والصوفايات وأطقم الزاوية والطراريح. يتصفح الزبون المنتجات حسب القسم ويطلب أي قطعة أو تفصيلاً حسب المقاس واللون برسالة واتساب جاهزة. تصميم بلون خمري مخملي مع صور حقيقية للأطقم وعارض صور مكبّر.">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#ffffff">
@@ -620,8 +622,9 @@ const inMode = p => curMode === "sale" ? isSale(p) : !isSale(p);
 function catName(id){ return (C.categories.find(k => k.id === id) || {name:""}).name; }
 
 function renderPage(){
-  document.title = (C.brand || "مفروشات الأمل") + " في إعزاز | كنب وصوفايات وأطقم زاوية وطراريح";
-  txt("brand", C.brand); txt("footTxt", C.footer); txt("heroBrand", (C.brand || "مفروشات الأمل") + " · إعزاز");
+  const PL = Object.assign({city: "إعزاز", alt: "اعزاز", region: "حلب"}, C.place || {});
+  document.title = (C.brand || "مفروشات الأمل") + (PL.city ? " في " + PL.city : "") + " | كنب وصوفايات وأطقم زاوية وطراريح";
+  txt("brand", C.brand); txt("footTxt", C.footer); txt("heroBrand", (C.brand || "مفروشات الأمل") + (PL.city ? " · " + PL.city : ""));
   const S = C.sections || {};
   const navItems = [["products","المنتجات"],["prices","الأسعار"],["order","تفصيل حسب الطلب"],["how","طريقة الطلب"],["contact","تواصل معنا"]].filter(([id]) => S[id==="how"?"steps":id] !== false && !(id==="prices" && !((C.prices||{}).items||[]).some(t => t && t.name)));
   $("nav").innerHTML = navItems.map(([id,t]) => `<a href="#${id}">${t}</a>`).join("");
@@ -843,11 +846,12 @@ let lastData = "", pageSig = "", busy = false;
 const busyNow = () => $("lb").classList.contains("on") || !$("mapDlg").hidden || (document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName));
 function seo(){
   try {
+    const PLc = Object.assign({city: "إعزاز", alt: "اعزاز", region: "حلب"}, C.place || {});
     const base = "https://amal-furniture.mafroshat-alamal.workers.dev/";
     const ph = String(C.contact.phone || "").replace(/\D/g, "");
     const d = {"@context": "https://schema.org", "@type": "FurnitureStore", name: C.brand || "مفروشات الأمل", url: base,
       image: products.slice(0, 6).map(p => base + src(p.img[0])), logo: base + "icon-512.png",
-      address: {"@type": "PostalAddress", streetAddress: C.contact.address || "", addressLocality: "إعزاز", addressRegion: "حلب", addressCountry: "SY"}, areaServed: ["إعزاز", "اعزاز"], alternateName: ["مفروشات الأمل إعزاز", "مفروشات الأمل اعزاز"],
+      address: {"@type": "PostalAddress", streetAddress: C.contact.address || "", addressLocality: PLc.city, addressRegion: PLc.region, addressCountry: "SY"}, areaServed: [PLc.city, PLc.alt].filter(Boolean), alternateName: [PLc.city, PLc.alt].filter(Boolean).map(c => (C.brand || "مفروشات الأمل") + " " + c),
       makesOffer: products.filter(p => p.sale === true).slice(0, 20).map(p => ({"@type": "Offer", itemOffered: {"@type": "Product", name: p.name, image: base + src(p.img[0])}}))};
     if (ph) d.telephone = "+" + ph;
     if (C.contact.hours) d.description = C.contact.hours;

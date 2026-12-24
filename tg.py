@@ -249,7 +249,7 @@ def pages():
         desc_parts = [p.get("d") or ""]
         if p.get("price"):
             desc_parts.append("السعر: " + p["price"])
-        desc = html.escape(" — ".join(x for x in desc_parts if x)[:300] or "مفروشات الأمل، مدينة اعزاز")
+        desc = html.escape(" — ".join(x for x in desc_parts if x)[:300] or "مفروشات الأمل")
         target = f"../#model-{mid(p)}"
         page = f"""<!DOCTYPE html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8">
@@ -282,6 +282,7 @@ def pages():
     print(f"صفحات المعاينة: {len(keep)}")
     thumbs()
     sitemap()
+    seo()
 
 
 def real(x):
@@ -332,6 +333,59 @@ def sitemap():
     if old.split("<lastmod>")[0] != body.split("<lastmod>")[0] or not old:
         open("sitemap.xml", "w", encoding="utf-8").write(body)
 
+
+
+def seo():
+    """يكتب عنوان الصفحة الرئيسية ووصفها وبياناتها لـGoogle من site.json (اسم المحل والمدينة)."""
+    site = load("site.json", {}) or {}
+    pl = {"city": "إعزاز", "alt": "اعزاز", "region": "حلب"}
+    pl.update({k: str(v).strip() for k, v in (site.get("place") or {}).items() if isinstance(v, str)})
+    brand = (site.get("brand") or "مفروشات الأمل").strip()
+    city, alt, region = pl["city"], pl["alt"], pl["region"]
+    phone = re.sub(r"\D", "", str((site.get("contact") or {}).get("phone") or ""))
+    hero = ((site.get("hero") or {}).get("img") or "p5.jpg").lstrip("/")
+    e = lambda x: html.escape(x, quote=True)
+    cities = [c for c in dict.fromkeys([city, alt]) if c]
+    both = f"{city} ({alt})" if alt and alt != city else city
+    where = f"في مدينة {both}" + (f"، محافظة {region}" if region and region != city else "") if city else ""
+    title = f"{brand}" + (f" في {city}" if city else "") + " | كنب وصوفايات وأطقم زاوية وطراريح"
+    desc = f"{brand} {where}: كنب وصوفايات وأطقم زاوية وطراريح، تفصيل حسب الطلب بالمقاس والقماش واللون، مع التوصيل والتركيب. اطلب عبر واتساب.".replace("  ", " ")
+    kw = ", ".join(dict.fromkeys([brand] + [f"{brand} {c}" for c in cities] + [f"مفروشات {c}" for c in cities] + [f"كنب {c}" for c in cities] + ["صوفايات", "طقم زاوية", "طراريح", "مفروشات سوريا"]))
+    og = f"{brand}" + (f" في {city}" if city else "") + ": كنب وصوفايات وأطقم زاوية وطراريح بتفصيل حسب الطلب."
+    website = {"@context": "https://schema.org", "@type": "WebSite", "name": brand,
+               "alternateName": [f"{brand} {c}" for c in cities[:1]] + ["Amal Furniture"], "url": CANON}
+    store = {"@context": "https://schema.org", "@type": "FurnitureStore", "name": brand, "url": CANON,
+             "image": CANON + hero, "logo": CANON + "icon-512.png",
+             "address": {"@type": "PostalAddress", "addressLocality": city, "addressRegion": region, "addressCountry": "SY"},
+             "areaServed": cities, "alternateName": [f"{brand} {c}" for c in cities], "priceRange": "$$"}
+    if phone:
+        store["telephone"] = "+" + phone
+    J = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    block = f"""<!--SEO:START (يكتبه tg.py من site.json: اسم المحل والمدينة)-->
+<title>{e(title)}</title>
+<meta name="description" content="{e(desc)}">
+<meta name="keywords" content="{e(kw)}">
+<link rel="canonical" href="{CANON}">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:locale" content="ar_SY">
+<meta property="og:site_name" content="{e(brand)}">
+<script type="application/ld+json">{J(website)}</script>
+<script type="application/ld+json" id="ldStore">{J(store)}</script>
+<meta property="og:type" content="website">
+<meta property="og:title" content="{e(brand)}">
+<meta property="og:description" content="{e(og)}">
+<meta property="og:image" content="{CANON}{hero}">
+<meta property="og:url" content="{CANON}">
+<!--SEO:END-->"""
+    page = open("index.html", encoding="utf-8").read()
+    new = re.sub(r"<!--SEO:START.*?<!--SEO:END-->", lambda m: block, page, count=1, flags=re.S)
+    brandline = f"{brand} · {city}" if city else brand
+    h1 = f"{brand}" + (f" في {city}" if city else "") + ": كنب وصوفايات وأطقم زاوية وطراريح"
+    new = re.sub(r'(<p class="eyebrow" id="heroBrand">).*?(</p>)', lambda m: m.group(1) + e(brandline) + m.group(2), new, count=1)
+    new = re.sub(r'(<h1 id="heroTitle">).*?(</h1>)', lambda m: m.group(1) + e(h1) + m.group(2), new, count=1)
+    if new != page:
+        open("index.html", "w", encoding="utf-8").write(new)
+        print("حُدّثت بيانات الصفحة الرئيسية لـGoogle")
 
 if __name__ == "__main__":
     if not TOKEN and sys.argv[1] != "pages":

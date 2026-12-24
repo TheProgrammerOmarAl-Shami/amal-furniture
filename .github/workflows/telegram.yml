@@ -4,7 +4,7 @@ on:
     - cron: '*/15 * * * *'
   workflow_dispatch:
   push:
-    paths: ['products.json']
+    paths: ['products.json', 'site.json']
 permissions:
   contents: write
   pages: write
