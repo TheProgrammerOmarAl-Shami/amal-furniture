@@ -349,7 +349,7 @@ def seo():
     both = f"{city} ({alt})" if alt and alt != city else city
     where = f"في مدينة {both}" + (f"، محافظة {region}" if region and region != city else "") if city else ""
     title = f"{brand}" + (f" في {city}" if city else "") + " | كنب وصوفايات وأطقم زاوية وطراريح"
-    desc = f"{brand} {where}: كنب وصوفايات وأطقم زاوية وطراريح، تفصيل حسب الطلب بالمقاس والقماش واللون. اطلب عبر واتساب.".replace("  ", " ")
+    desc = f"{brand} {where}: كنب وصوفايات وأطقم زاوية وطراريح، تفصيل حسب الطلب بالمقاس والقماش واللون، وتجديد الأطقم القديمة. اطلب عبر واتساب.".replace("  ", " ")
     own = str((site.get("seo") or {}).get("description") or "").strip()
     if own:
         desc = own[:300]

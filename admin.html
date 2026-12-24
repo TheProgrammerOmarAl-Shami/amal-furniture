@@ -169,6 +169,7 @@ details.sec[open]>summary::after{content:"−"}
 .lp-c i{width:64px;height:48px;border-radius:calc(var(--pr) - 4px);background:linear-gradient(135deg,#d9d4cd,#bfb8ae)}
 .lp-c b{display:block;font-size:15px}
 .lp-c em{display:inline-block;font-style:normal;background:var(--pa);color:#fff;padding:2px 12px;border-radius:calc(var(--pr) - 4px);font-size:13px;margin-top:4px}
+.pathBox{border:1px solid #e7e2da;border-radius:14px;padding:12px 14px;margin:12px 0}.pathNo{display:block;color:var(--acc,#8b5e3c);margin-bottom:4px}
 .rnPics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
 .rnPics>div{display:flex;flex-direction:column;gap:6px;min-width:0}
 .rnPics img,.rnEmpty{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#f2efe9;display:grid;place-items:center;color:#999;font-size:13px}
@@ -565,7 +566,8 @@ function renderCfg(){
     ${list("reviews.items","الآراء", (p,it) => `<div style="display:flex;gap:8px">${rIn(p+".name","اسم الزبون")}${rIn(p+".city","المدينة")}</div><textarea data-b="${p}.text" placeholder="ماذا قال الزبون">${esc(getP(p+".text"))}</textarea><select data-b="${p}.stars">${[5,4,3,2,1].map(n => `<option value="${n}" ${String(it.stars||5)===String(n)?"selected":""}>${"★".repeat(n)} (${n})</option>`).join("")}</select>`, {name:"", city:"", text:"", stars:"5"}, "رأي جديد")}
     <h3>قسم "كيف تطلب؟"</h3>
     ${inp("steps.title","العنوان")}
-    ${list("steps.items","الخطوات", p => rIn(p+".title","عنوان الخطوة") + `<textarea data-b="${p}.text" placeholder="شرح الخطوة">${esc(getP(p+".text"))}</textarea>`, {title:"", text:""}, "خطوة جديدة")}
+    <p class="hint">يختار الزبون بين ثلاثة خيارات، ولكل خيار خطواته وزر واتساب برسالة جاهزة. امسح اسم الخيار لإخفائه.</p>
+    ${(C.steps.paths||[]).map((P,n) => `<div class="pathBox"><b class="pathNo">الخيار ${n+1}</b>${inp(`steps.paths.${n}.label`,"اسم الخيار")}${inp(`steps.paths.${n}.btn`,"نص زر واتساب")}${inp(`steps.paths.${n}.msg`,"الرسالة الجاهزة في واتساب","","textarea")}${list(`steps.paths.${n}.items`,"الخطوات", p => rIn(p+".title","عنوان الخطوة") + `<textarea data-b="${p}.text" placeholder="شرح الخطوة">${esc(getP(p+".text"))}</textarea>`, {title:"", text:""}, "خطوة جديدة")}</div>`).join("")}
     <h3>تطبيق الأندرويد</h3>
     <p class="hint">زر في أعلى الموقع يحمّل منه الزبون تطبيق المحل على هاتفه. لا يظهر الزر داخل التطبيق نفسه.</p>
     ${chk("app.show","إظهار زر تحميل التطبيق")}${inp("app.text","نص الزر")}
