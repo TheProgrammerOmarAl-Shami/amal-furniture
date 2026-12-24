@@ -1,0 +1,50 @@
+name: Backup
+# نسخة احتياطية أسبوعية لكل ملفات المشروع (بدون بيانات الدخول ولا مفتاح توقيع التطبيق).
+# تُرفع إلى إصدار «backup»، ومنه يأخذها سكربت Google Drive (tools/drive-backup.gs) كل أسبوع.
+on:
+  schedule:
+    - cron: '0 3 * * 5'   # الجمعة 6 صباحًا بتوقيت سوريا
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: backup
+  cancel-in-progress: false
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build zip
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          set -e
+          mkdir out
+          git archive --format=tar HEAD | tar -x -C out
+          # لا بيانات دخول، ولا نموذج إزالة الخلفية الكبير (نموذج عام يُنزَّل من جديد)
+          rm -f out/auth.json out/bg/*.onnx out/bg/*.part*
+          gh release download app -p amal.apk -D out || echo "no apk"
+          printf 'نسخة احتياطية لموقع مفروشات الأمل\nالتاريخ: %s\nالنسخة: %s\nللاسترجاع: ارفع هذه الملفات إلى مستودع GitHub جديد واربطه بـCloudflare، أو أرسل الملف إلى Claude.\nغير موجود عمدًا: بيانات الدخول (auth.json)، ومفتاح توقيع التطبيق، ونموذج إزالة الخلفية bg/isnet_quint8.\n' "$(date -u +%Y-%m-%d)" "${GITHUB_SHA::7}" > "out/اقرأني-نسخة.txt"
+          (cd out && zip -qr -X ../amal-backup.zip .)
+          unzip -tq amal-backup.zip
+          # كل صورة مذكورة في البيانات يجب أن تكون داخل النسخة
+          python3 - <<'PY'
+          import json, os, re, sys
+          refs = set()
+          def walk(o):
+              if isinstance(o, dict): [walk(v) for v in o.values()]
+              elif isinstance(o, list): [walk(v) for v in o]
+              elif isinstance(o, str) and not o.startswith("http") and re.search(r"\.(jpe?g|png|webp|gif|mp4|mov|webm)$", o, re.I): refs.add(o.lstrip("/"))
+          for f in ("products.json", "site.json", "settings.json"):
+              try: walk(json.load(open("out/" + f, encoding="utf-8")))
+              except FileNotFoundError: pass
+          miss = [r for r in refs if not os.path.exists("out/" + r) and not os.path.exists("out/" + r.replace("img/", "", 1))]
+          print(len(refs), "media files referenced, missing:", miss)
+          sys.exit(1 if miss else 0)
+          PY
+          ls -la amal-backup.zip
+      - name: Upload
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view backup >/dev/null 2>&1 || gh release create backup --title "نسخة احتياطية تلقائية" --notes "تُحدَّث كل أسبوع. الملف amal-backup.zip هو آخر نسخة." --prerelease --latest=false
+          gh release upload backup amal-backup.zip --clobber

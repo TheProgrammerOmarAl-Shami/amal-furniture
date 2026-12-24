@@ -328,6 +328,11 @@ details.sec[open]>summary::after{content:"−"}
     <div class="box">
       <div class="row"><button class="btn" id="bkDown">⬇️ تنزيل نسخة احتياطية على الجهاز</button><button class="btn sec" id="bkDrive">☁️ حفظ في Google Drive</button></div>
       <p class="hint" id="bkHint">كل الصور والفيديوهات والبيانات في ملف واحد. زر Drive يفتح المشاركة، فاختر «Drive». استعملهما من Chrome.</p>
+      <h4 style="margin:18px 0 4px">🔁 النسخ التلقائي كل أسبوع</h4>
+      <p id="abState" class="hint" style="margin-top:0">جارٍ التحقق…</p>
+      <div class="row"><button type="button" class="btn sec" id="abNow">🔄 انسخ الآن</button><a class="btn sec" id="abDl" href="https://github.com/TheProgrammerOmarAl-Shami/amal-furniture/releases/download/backup/amal-backup.zip">⬇️ آخر نسخة</a></div>
+      <p class="hint">كل جمعة تُصنع نسخة كاملة بدون بيانات الدخول. ولتُحفظ في Google Drive وحدها كل سبت، اضغط الزر التالي مرة واحدة واتبع الخطوات:</p>
+      <div class="row"><button type="button" class="btn sec" id="abCopy">📋 انسخ سكربت Google Drive</button><a class="btn sec" href="https://script.google.com/home/projects/create" target="_blank" rel="noopener">فتح Google Apps Script</a></div>
     </div></details>
     <details class="acc"><summary><i aria-hidden="true">✨</i><span><b>مفتاح Gemini</b><small>مفتاح زر «اكتب لي»</small></span></summary>
     <div class="box">
@@ -523,7 +528,7 @@ async function load(){
   products = Array.isArray(a.data) ? a.data : []; pSha = a.sha;
   C = JSON.parse(JSON.stringify(DEF)); cSha = c.sha;
   if (c.data) merge(C, c.data); else if (b.data) merge(C.contact, {phone: b.data.phone, address: b.data.address, hours: b.data.hours});
-  renderList(); renderCfg(); gcShow(); appLoad(); spLoad(); loadUsage(); toast("جاهز", 1200);
+  renderList(); renderCfg(); gcShow(); appLoad(); spLoad(); loadUsage(); abLoad(); toast("جاهز", 1200);
   getJson("auth.json").then(a => { $("accState").textContent = a.data ? "✅ الحساب موجود. لتغيير الرقم أو كلمة السر املأ الحقول من جديد." : "لم تُنشئ حسابًا بعد. أدخل رقمك وكلمة سر لتدخل بهما من أي هاتف."; }).catch(()=>{});
 }
 async function saveProducts(msg){
@@ -1124,10 +1129,40 @@ $("appSave").addEventListener("click", async () => {
   } catch(e) { toast("لم يُحفظ. تحقق من الإنترنت وحاول مرة أخرى.", 6000); }
   finally { b.disabled = false; }
 });
+
+// ---- النسخ التلقائي: حالة آخر نسخة أسبوعية على GitHub ----
+async function abLoad(){
+  const H = {"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json"}, base = `https://api.github.com/repos/${OWNER}/${REPO}`;
+  try {
+    const j = await fetch(`${base}/actions/workflows/backup.yml/runs?per_page=1&t=${Date.now()}`, {headers: H}).then(r => r.ok ? r.json() : null);
+    const run = j && (j.workflow_runs||[])[0];
+    if (!run) { $("abState").textContent = "لم تُصنع أي نسخة تلقائية بعد. اضغط «انسخ الآن»."; return; }
+    const d = new Date(run.created_at).toLocaleString("ar-SY", {weekday:"long", day:"numeric", month:"long", hour:"numeric", minute:"2-digit"});
+    $("abState").innerHTML = run.status !== "completed" ? `⏳ جارٍ صنع نسخة الآن (${esc(d)})… حدّث بعد دقيقة.`
+      : run.conclusion === "success" ? `✅ آخر نسخة: ${esc(d)}.`
+      : `<b style="color:#b3261e">❌ فشلت آخر نسخة (${esc(d)}).</b> اضغط «انسخ الآن»، وإن فشلت مرة ثانية أخبر Claude.`;
+  } catch(e) { $("abState").textContent = "تعذّر التحقق من حالة النسخ."; }
+}
+$("abNow").addEventListener("click", async () => {
+  const b = $("abNow"); b.disabled = true;
+  try {
+    const r = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/actions/workflows/backup.yml/dispatches`, {method:"POST", headers: {"Authorization": "Bearer " + TOKEN, "Accept": "application/vnd.github+json", "Content-Type":"application/json"}, body: JSON.stringify({ref: BRANCH})});
+    if (!r.ok) throw new Error(r.status);
+    toast("بدأ صنع نسخة جديدة ✅ تجهز خلال دقيقتين.", 5000); setTimeout(abLoad, 4000);
+  } catch(e) { toast("تعذّر البدء الآن. النسخة الأسبوعية تعمل وحدها كل جمعة.", 6000); }
+  finally { b.disabled = false; }
+});
+$("abCopy").addEventListener("click", async () => {
+  try {
+    const d = await gh("tools/drive-backup.gs"), code = b64dec(d.content);
+    try { await navigator.clipboard.writeText(code); toast("نُسخ السكربت ✅ افتح Google Apps Script والصقه.", 5000); }
+    catch(e) { let box = $("abCode"); if (!box) { box = document.createElement("textarea"); box.id = "abCode"; box.readOnly = true; box.style.minHeight = "160px"; $("abCopy").closest(".row").after(box); } box.value = code; box.select(); toast("اضغط مطولًا على النص واختر «نسخ».", 6000); }
+  } catch(e) { toast("تعذّر جلب السكربت. تحقق من الإنترنت.", 5000); }
+});
 // ---- الاستهلاك: أرقام حقيقية مقابل حدود الخدمات المجانية ----
 // Cloudflare Workers (المجاني): 20,000 ملف لكل نسخة، و25 ميغابايت لأكبر ملف، وطلبات الملفات الثابتة غير محدودة.
 // GitHub: يُنصح أن يبقى المستودع أقل من 1 غيغابايت.
-const NOT_PUBLISHED = [/^\.github\//, /^worker\//, /^مجلد جديد \(6\)\//, /^bg\/isnet_quint8\.onnx$/, /^(tg\.py|tg-state\.json|pages\.yml|android-app\.zip|README\.md|wrangler\.jsonc|\.assetsignore)$/];
+const NOT_PUBLISHED = [/^\.github\//, /^worker\//, /^tools\//, /^مجلد جديد \(6\)\//, /^bg\/isnet_quint8\.onnx$/, /^(tg\.py|tg-state\.json|pages\.yml|android-app\.zip|README\.md|wrangler\.jsonc|\.assetsignore)$/];
 const fmtMB = b => b >= 1073741824 ? (b / 1073741824).toFixed(2) + " غيغابايت" : (b / 1048576).toFixed(1) + " ميغابايت";
 const fmtN = n => Number(n).toLocaleString("en-US");
 function useRow(label, val, max, txt){
