@@ -3,7 +3,7 @@ window.AMAL_DEFAULTS = {
   brand: "مفروشات الأمل",
   theme: "auto", // auto | light | dark
   place: { city: "إعزاز", alt: "اعزاز", region: "حلب" }, // المدينة: تظهر في عنوان الموقع ونتائج Google
-  sections: { strip: true, parade: true, products: true, prices: true, steps: true, reviews: true, order: true, contact: true },
+  sections: { strip: true, parade: true, products: true, prices: true, steps: true, reviews: true, reno: true, order: true, contact: true },
   hero: {
     title: "أطقم كنب وزوايا وطراريح، تُفصَّل على ذوقك",
     text: "صناعة محلية بخشب متين وإسفنج عالي الكثافة. اختر الموديل والقماش واللون والمقاس، ونحن نفصّله لك ونوصله إلى بيتك (التوصيل مأجور).",
@@ -35,6 +35,12 @@ window.AMAL_DEFAULTS = {
     items: [] // { name, from, to, desc }
   },
   // آراء الزبائن: تظهر فقط إذا أُضيف رأي واحد على الأقل
+  reno: {
+    title: "تجديد الأطقم القديمة",
+    text: "نجدّد طقمك القديم ليرجع كالجديد. اسحب الخط على الصورة لترى الفرق.",
+    button: "جدّد طقمك",
+    items: []
+  },
   reviews: {
     title: "آراء زبائننا",
     items: [] // { name, city, text, stars }

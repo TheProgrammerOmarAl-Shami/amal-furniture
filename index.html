@@ -362,6 +362,20 @@ footer{background:var(--bg);color:var(--soft);border-top:1px solid var(--line)}
 :root[data-motion=off] *{animation:none!important}
 :root[data-motion=off] .card.pre{opacity:1;transform:none}
 :root[data-motion=on] .floaters{display:block}:root[data-motion=on] .floaters svg{opacity:.08}
+
+/* تجديد الأطقم: قبل وبعد بشريط سحب */
+.renos{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px;margin-top:22px}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:var(--r,18px);overflow:hidden}
+.ba{position:relative;aspect-ratio:4/3;direction:ltr;touch-action:pan-y;user-select:none;-webkit-user-select:none;cursor:ew-resize;background:var(--linen);--x:50%}
+.ba img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none;-webkit-user-drag:none}
+.ba .bf{clip-path:inset(0 0 0 var(--x))}
+.ba .bar{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;box-shadow:0 0 6px #0006;pointer-events:none}
+.ba .knob{position:absolute;top:50%;left:var(--x);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#333;display:grid;place-items:center;box-shadow:0 2px 10px #0005;pointer-events:none;font-size:18px;font-weight:700}
+.ba .tg{position:absolute;top:10px;padding:3px 10px;border-radius:99px;background:#000a;color:#fff;font-size:13px;font-weight:700;pointer-events:none;direction:rtl}
+.ba .tg.b{right:10px}.ba .tg.a{left:10px;background:var(--acc,#8b5e3c)}
+.ba:focus-visible{outline:3px solid var(--acc,#8b5e3c);outline-offset:2px}
+.rcard p{margin:0;padding:12px 16px;color:var(--soft);font-size:15px}
+.renoCta{text-align:center;margin-top:22px}
 </style>
 <script src="defaults.js"></script>
 <script>try{var t=localStorage.getItem("amal-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -417,6 +431,15 @@ footer{background:var(--bg);color:var(--soft);border-top:1px solid var(--line)}
     <div class="tabs" role="group" aria-label="تصفية حسب القسم" id="tabs" style="margin-bottom:20px"></div>
     <div id="grid"></div>
     <p class="note" id="prodNote"></p>
+  </div>
+</section>
+
+<section class="band reno" id="reno" hidden>
+  <div class="wrap">
+    <h2 id="renoTitle"></h2>
+    <p id="renoText"></p>
+    <div class="renos" id="renoList"></div>
+    <p class="renoCta"><a class="btn wa" id="renoBtn" href="#" target="_blank" rel="noopener"></a></p>
   </div>
 </section>
 
@@ -629,7 +652,7 @@ function renderPage(){
   document.title = (C.brand || "مفروشات الأمل") + (PL.city ? " في " + PL.city : "") + " | كنب وصوفايات وأطقم زاوية وطراريح";
   txt("brand", C.brand); txt("footTxt", C.footer); txt("heroBrand", (C.brand || "مفروشات الأمل") + (PL.city ? " · " + PL.city : ""));
   const S = C.sections || {};
-  const navItems = [["products","المنتجات"],["prices","الأسعار"],["order","تفصيل حسب الطلب"],["how","طريقة الطلب"],["contact","تواصل معنا"]].filter(([id]) => S[id==="how"?"steps":id] !== false && !(id==="prices" && !((C.prices||{}).items||[]).some(t => t && t.name)));
+  const navItems = [["products","المنتجات"],["reno","التجديد"],["prices","الأسعار"],["order","تفصيل حسب الطلب"],["how","طريقة الطلب"],["contact","تواصل معنا"]].filter(([id]) => S[id==="how"?"steps":id] !== false && !(id==="prices" && !((C.prices||{}).items||[]).some(t => t && t.name)) && !(id==="reno" && !((C.reno||{}).items||[]).some(r => r && r.before && r.after)));
   $("nav").innerHTML = navItems.map(([id,t]) => `<a href="#${id}">${t}</a>`).join("");
   // الواجهة
   txt("heroTitle", C.hero.title); txt("heroText", C.hero.text); txt("heroBtn1", C.hero.btn1); txt("heroBtn2", C.hero.btn2);
@@ -658,6 +681,12 @@ function renderPage(){
   $("reviews").hidden = S.reviews === false || !revs.length;
   txt("revTitle", RV.title);
   $("revList").innerHTML = revs.map(r => { const n = Math.max(0, Math.min(5, +r.stars || 5)); return `<div class="rev"><div class="stars" aria-label="${n} من 5">${"★".repeat(n)}${"☆".repeat(5-n)}</div><p>${esc(r.text)}</p><b>${esc(r.name)}</b>${r.city ? `<span>${esc(r.city)}</span>` : ""}</div>`; }).join("");
+  // تجديد الأطقم: قبل وبعد
+  const RN = C.reno || {}, renos = (RN.items||[]).filter(r => r && r.before && r.after);
+  $("reno").hidden = S.reno === false || !renos.length;
+  txt("renoTitle", RN.title); txt("renoText", RN.text);
+  txt("renoBtn", RN.button || "جدّد طقمك"); $("renoBtn").href = wa(RN.msg || "مرحبًا، عندي طقم قديم وأودّ تجديده. سأرسل لك صورته لتعطيني السعر.");
+  $("renoList").innerHTML = renos.map(r => `<div class="rcard"><div class="ba" tabindex="0" role="slider" aria-label="اسحب للمقارنة بين قبل التجديد وبعده" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50"><img class="af" loading="lazy" decoding="async" src="${esc(src(r.after))}" alt="بعد التجديد${r.note ? ": " + esc(r.note) : ""}"><img class="bf" loading="lazy" decoding="async" src="${esc(src(r.before))}" alt="قبل التجديد"><span class="bar"></span><span class="knob" aria-hidden="true">⇆</span><span class="tg b">قبل</span><span class="tg a">بعد</span></div>${r.note ? `<p>${esc(r.note)}</p>` : ""}</div>`).join("");
   // الخطوات
   $("how").hidden = S.steps === false;
   txt("stepsTitle", C.steps.title);
@@ -840,6 +869,17 @@ $("lb").addEventListener("click", e => { if (e.target.id === "lb") lbClose(); })
 addEventListener("keydown", e => { if (!$("lb").classList.contains("on")) return; if (e.key === "Escape") lbClose(); if (e.key === "ArrowLeft") lbStep(1); if (e.key === "ArrowRight") lbStep(-1); });
 
 // ===== التحميل =====
+// شريط قبل/بعد: السحب أفقيًا فقط، والتمرير العمودي يبقى للصفحة (touch-action: pan-y)
+(() => {
+  const setX = (el, f) => { f = Math.max(0, Math.min(1, f)); el.style.setProperty("--x", (f*100).toFixed(1) + "%"); el.setAttribute("aria-valuenow", Math.round((1-f)*100)); };
+  let cur = null;
+  const at = (e) => { const r = cur.el.getBoundingClientRect(); setX(cur.el, (e.clientX - r.left) / r.width); };
+  document.addEventListener("pointerdown", e => { const el = e.target.closest && e.target.closest(".ba"); if (!el) return; cur = {el, x: e.clientX, y: e.clientY, go: e.pointerType === "mouse", moved: false}; if (cur.go) at(e); });
+  document.addEventListener("pointermove", e => { if (!cur) return; const dx = Math.abs(e.clientX - cur.x), dy = Math.abs(e.clientY - cur.y); if (dx > 6 || dy > 6) cur.moved = true; if (!cur.go && dx > 8 && dx > dy) cur.go = true; if (cur.go) at(e); });
+  document.addEventListener("pointerup", e => { if (cur && !cur.moved) at(e); cur = null; });
+  document.addEventListener("pointercancel", () => { cur = null; });
+  document.addEventListener("keydown", e => { const el = e.target.closest && e.target.closest(".ba"); if (!el || !/^Arrow(Left|Right)$/.test(e.key)) return; e.preventDefault(); const f = parseFloat(getComputedStyle(el).getPropertyValue("--x")) / 100 || .5; setX(el, f + (e.key === "ArrowRight" ? .05 : -.05)); });
+})();
 function merge(base, over){ for (const k in over) { const v = over[k]; if (v && typeof v === "object" && !Array.isArray(v) && base[k] && typeof base[k] === "object" && !Array.isArray(base[k])) merge(base[k], v); else if (v !== undefined && v !== null) base[k] = v; } return base; }
 try { if (localStorage.getItem("amal-token")) $("ownerBtn").querySelector("span").textContent = "لوحة التحكم"; } catch(e) {}
 const getJ = u => fetch(u + "?v=" + Date.now(), {cache: "no-store"}).then(r => r.ok ? r.json() : Promise.reject());
