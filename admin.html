@@ -174,6 +174,7 @@ details.sec[open]>summary::after{content:"−"}
 .rnTh{position:relative}.rnTh.main img{outline:3px solid var(--acc,#8b5e3c);outline-offset:-3px}.rnTh .first{position:absolute;top:6px;right:6px;background:var(--acc,#8b5e3c);color:#fff;font-size:12px;padding:2px 8px;border-radius:99px}.rnTh .x{position:absolute;top:4px;left:4px;width:32px;height:32px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:15px}.rnTh .mk{position:absolute;bottom:6px;right:6px;left:6px;border:0;border-radius:8px;background:#fffe;font:600 12px Tajawal,sans-serif;padding:5px 2px;color:#333}
 .rnPics>div{display:flex;flex-direction:column;gap:6px;min-width:0}
 .rnPics img,.rnEmpty{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#f2efe9;display:grid;place-items:center;color:#999;font-size:13px}
+a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none;text-align:center}
 </style>
 </head>
 <body>
@@ -327,7 +328,7 @@ details.sec[open]>summary::after{content:"−"}
     <details class="acc"><summary><i aria-hidden="true">💾</i><span><b>نسخة احتياطية</b><small>تنزيل كل الصور والبيانات</small></span></summary>
     <div class="box">
       <div class="row"><button class="btn" id="bkDown">⬇️ تنزيل نسخة احتياطية على الجهاز</button><button class="btn sec" id="bkDrive">☁️ حفظ في Google Drive</button></div>
-      <p class="hint" id="bkHint">كل الصور والفيديوهات والبيانات في ملف واحد. زر Drive يفتح المشاركة، فاختر «Drive». استعملهما من Chrome.</p>
+      <p class="hint" id="bkHint">كل الصور والفيديوهات والبيانات في ملف واحد. زر Drive: اضغطه مرة لتجهيز النسخة، ثم مرة ثانية واختر «Drive». استعملهما من Chrome نفسه.</p>
       <h4 style="margin:18px 0 4px">🔁 النسخ التلقائي كل أسبوع</h4>
       <p id="abState" class="hint" style="margin-top:0">جارٍ التحقق…</p>
       <div class="row"><button type="button" class="btn sec" id="abNow">🔄 انسخ الآن</button><a class="btn sec" id="abDl" href="https://github.com/TheProgrammerOmarAl-Shami/amal-furniture/releases/download/backup/amal-backup.zip">⬇️ آخر نسخة</a></div>
@@ -1056,21 +1057,30 @@ async function buildBackup(){
   const d = new Date(), stampD = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
   return {blob: makeZip(files), fname: `amal-backup-${stampD}.zip`, count: files.length, missing};
 }
+// المشاركة تحتاج ضغطة جديدة من صاحب المحل: بعد تجهيز النسخة (عدة ثوانٍ) يرفض المتصفح فتح المشاركة وحده
+let bkReady = null;
+async function bkShare(){
+  const file = bkReady; bkReady = null; const b = $("bkDrive"); b.textContent = "☁️ حفظ في Google Drive"; b.classList.remove("gold");
+  try { await navigator.share({files: [file], title: file.name}); toast("اختر «Drive» من القائمة لحفظ النسخة.", 6000); }
+  catch(e) { if (e && e.name === "AbortError") return toast("", 1); toast("هذا المتصفح لا يسمح بالمشاركة. افتح لوحة التحكم من Chrome نفسه، أو استعمل «آخر نسخة» في النسخ التلقائي.", 9000); }
+}
 async function runBackup(mode){
+  if (mode === "drive" && bkReady) return bkShare();
   const b = $(mode === "drive" ? "bkDrive" : "bkDown"); b.disabled = true;
+  let step = "prep";
   try {
     const {blob, fname, count, missing} = await buildBackup();
-    const mb = (blob.size / 1048576).toFixed(1);
+    const mb = (blob.size / 1048576).toFixed(1); step = "out";
     if (mode === "drive") {
       const file = new File([blob], fname, {type: "application/zip"});
-      if (navigator.canShare && navigator.canShare({files: [file]})) { await navigator.share({files: [file], title: fname}); toast("اختر «Drive» من القائمة لحفظ النسخة.", 6000); }
-      else { toast("المشاركة غير متاحة هنا. افتح لوحة التحكم من Chrome، أو نزّل النسخة ثم ارفعها إلى Drive.", 8000); }
+      if (navigator.canShare && navigator.canShare({files: [file]})) { bkReady = file; b.textContent = `📤 النسخة جاهزة (${mb} ميغا): اضغط لحفظها في Drive`; b.classList.add("gold"); toast("النسخة جاهزة ✅ اضغط الزر مرة ثانية واختر «Drive».", 8000); }
+      else { toast("المشاركة غير متاحة في هذا المتصفح. افتح لوحة التحكم من Chrome، أو استعمل «آخر نسخة» في النسخ التلقائي.", 9000); }
     } else {
       const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = fname; document.body.appendChild(a); a.click(); a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 60000);
       toast(`✅ نُزّلت النسخة (${count} ملف، ${mb} ميغابايت) في مجلد التنزيلات.` + (missing.length ? ` تعذّر جلب ${missing.length} ملف.` : ""), 9000);
     }
-  } catch (e) { if (e && e.name === "AbortError") toast("", 1); else toast("تعذّر تجهيز النسخة الاحتياطية. تحقق من الإنترنت وحاول مرة أخرى.", 7000); }
+  } catch (e) { console.log("backup error", step, e && e.name, e && e.message); if (e && e.name === "AbortError") toast("", 1); else toast(step === "out" ? "النسخة جهزت لكن هذا المتصفح منع حفظها. افتح لوحة التحكم من Chrome نفسه، أو استعمل «آخر نسخة» في النسخ التلقائي." : "تعذّر تجهيز النسخة الاحتياطية (" + ((e && (e.status || e.name)) || "خطأ") + "). تحقق من الإنترنت وحاول مرة أخرى.", 9000); }
   finally { b.disabled = false; }
 }
 $("bkDown").addEventListener("click", () => { if (window.AmalApp) return toast("التنزيل لا يعمل داخل التطبيق. افتح لوحة التحكم من متصفح Chrome.", 7000); runBackup("down"); });
