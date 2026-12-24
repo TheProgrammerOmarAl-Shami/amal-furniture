@@ -349,7 +349,10 @@ def seo():
     both = f"{city} ({alt})" if alt and alt != city else city
     where = f"في مدينة {both}" + (f"، محافظة {region}" if region and region != city else "") if city else ""
     title = f"{brand}" + (f" في {city}" if city else "") + " | كنب وصوفايات وأطقم زاوية وطراريح"
-    desc = f"{brand} {where}: كنب وصوفايات وأطقم زاوية وطراريح، تفصيل حسب الطلب بالمقاس والقماش واللون، مع التوصيل والتركيب. اطلب عبر واتساب.".replace("  ", " ")
+    desc = f"{brand} {where}: كنب وصوفايات وأطقم زاوية وطراريح، تفصيل حسب الطلب بالمقاس والقماش واللون. اطلب عبر واتساب.".replace("  ", " ")
+    own = str((site.get("seo") or {}).get("description") or "").strip()
+    if own:
+        desc = own[:300]
     kw = ", ".join(dict.fromkeys([brand] + [f"{brand} {c}" for c in cities] + [f"مفروشات {c}" for c in cities] + [f"كنب {c}" for c in cities] + ["صوفايات", "طقم زاوية", "طراريح", "مفروشات سوريا"]))
     og = f"{brand}" + (f" في {city}" if city else "") + ": كنب وصوفايات وأطقم زاوية وطراريح بتفصيل حسب الطلب."
     website = {"@context": "https://schema.org", "@type": "WebSite", "name": brand,

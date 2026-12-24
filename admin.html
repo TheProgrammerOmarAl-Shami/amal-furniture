@@ -531,6 +531,7 @@ function renderCfg(){
     ${chk("sections.strip","شريط المزايا")}${chk("sections.parade","الشريط المتحرك للكنبات")}${chk("sections.products","الموديلات")}${chk("sections.prices","فئات الأسعار")}${chk("sections.steps","كيف تطلب؟")}${chk("sections.reviews","آراء الزبائن")}${chk("sections.order","فصّل طقمك")}${chk("sections.contact","تواصل معنا")}
     <h3>المدينة (تظهر في Google)</h3>
     ${inp("place.city","اسم المدينة","إعزاز")}${inp("place.alt","كتابة أخرى للاسم (اختياري)","اعزاز")}${inp("place.region","المحافظة","حلب")}
+    ${inp("seo.description","وصف الموقع في نتائج Google (اختياري)","اتركه فارغًا ليُكتب تلقائيًا من اسم المحل والمدينة","textarea")}
     <p class="hint">عند تغيير المدينة غيّر «الكتابة الأخرى» أيضًا أو امسحها. يتغيّر عنوان الموقع ووصفه في Google خلال دقائق من الحفظ. غيّر كذلك العنوان ومكان المحل على الخريطة من تبويب «التواصل».</p>
     <h3>الواجهة (الترحيب)</h3>
     ${inp("hero.title","العنوان الكبير","","textarea")}${inp("hero.text","النص تحت العنوان","","textarea")}
@@ -538,11 +539,14 @@ function renderCfg(){
     <label>صورة الواجهة</label>
     ${C.hero.img ? `<img class="heroPrev" src="${esc(imgSrc(C.hero.img))}" onerror="${fallback}" alt="">` : `<p class="hint">لا توجد صورة.</p>`}
     <div class="row" style="margin-top:8px"><button type="button" class="btn sec" id="heroPick">تغيير الصورة</button>${C.hero.img?`<button type="button" class="btn sec" data-act="clear" data-p="hero.img">إزالة الصورة</button>`:""}</div>
-    ${list("strip","شريط المزايا", p => rIn(p,"مثلًا: توصيل مجاني"), "", "ميزة جديدة")}
+    ${list("strip","شريط المزايا", p => rIn(p,"مثلًا: توصيل إلى كل المناطق"), "", "ميزة جديدة")}
     ${list("parade","كلمات الشريط المتحرك", p => rIn(p), "", "كلمة جديدة")}
     <h3>قسم الموديلات</h3>
     ${inp("products.title","العنوان")}${inp("products.text","النص تحت العنوان")}${inp("products.note","الملاحظة أسفل الموديلات","","textarea")}${inp("products.orderBtn","نص زر الطلب على كل موديل")}${inp("products.allLabel","اسم زر \"الكل\"")}
     ${list("categories","الأقسام (أنواع المفروشات)", (p,it) => rIn(p+".name","اسم القسم") + `<select data-b="${p}.shape">${SHAPES.map(([v,t]) => `<option value="${v}" ${it.shape===v?"selected":""}>شكل المعاينة: ${t}</option>`).join("")}</select>`, {id:"", name:"", shape:"sofa"}, "قسم جديد")}
+    <h3>نصوص الأزرار والشارات</h3>
+    <p class="hint">اترك الخانة فارغة لتبقى الكلمة الأصلية الظاهرة بلون خفيف.</p>
+    ${inp("labels.saleTab","زر قسم البيع","🛒 معروض للبيع")}${inp("labels.saleCount","بعد عدد القطع المعروضة","قطعة جاهزة")}${inp("labels.saleText","شرح قسم البيع","قطع جاهزة موجودة في المعرض الآن، تستطيع شراءها واستلامها مباشرة.","textarea")}${inp("labels.saleBadge","شارة القطعة المعروضة للبيع","متوفر للبيع")}${inp("labels.galTab","زر قسم الأعمال","🖼️ من أعمالنا")}${inp("labels.galCount","بعد عدد الأعمال","عمل مُسلَّم")}${inp("labels.galText","شرح قسم الأعمال","نماذج فصّلناها وسلّمناها لزبائننا. أعجبك موديل؟ اطلب مثله بالمقاس واللون الذي تريد.","textarea")}${inp("labels.doneBadge","شارة العمل المُسلَّم","✓ سُلِّم لزبون")}${inp("labels.likeBtn","زر الطلب على الأعمال","اطلب مثله")}${inp("labels.offerBadge","شارة العرض الخاص","عرض خاص")}${inp("labels.follow","قبل أزرار التواصل الاجتماعي","تابعنا:")}
     <h3>فئات الأسعار</h3>
     <p class="hint">يظهر هذا القسم للزبائن فقط عندما تضيف فئة واحدة على الأقل.</p>
     ${inp("prices.title","العنوان")}${inp("prices.text","النص تحت العنوان","","textarea")}${inp("prices.currency","العملة","ل.س")}

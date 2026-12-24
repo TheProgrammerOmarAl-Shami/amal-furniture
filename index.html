@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <!--SEO:START (يكتبه tg.py من site.json: اسم المحل والمدينة)-->
 <title>مفروشات الأمل في إعزاز | كنب وصوفايات وأطقم زاوية وطراريح</title>
-<meta name="description" content="مفروشات الأمل في مدينة إعزاز (اعزاز)، محافظة حلب: كنب وصوفايات وأطقم زاوية وطراريح، تفصيل حسب الطلب بالمقاس والقماش واللون، مع التوصيل والتركيب. اطلب عبر واتساب.">
+<meta name="description" content="مفروشات الأمل في مدينة إعزاز (اعزاز)، محافظة حلب: كنب وصوفايات وأطقم زاوية وطراريح، تفصيل حسب الطلب بالمقاس والقماش واللون. اطلب عبر واتساب.">
 <meta name="keywords" content="مفروشات الأمل, مفروشات الأمل إعزاز, مفروشات الأمل اعزاز, مفروشات إعزاز, مفروشات اعزاز, كنب إعزاز, كنب اعزاز, صوفايات, طقم زاوية, طراريح, مفروشات سوريا">
 <link rel="canonical" href="https://amal-furniture.mafroshat-alamal.workers.dev/">
 <meta name="robots" content="index,follow,max-image-preview:large">
@@ -504,6 +504,9 @@ const FB = `if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace('/img
 const th = x => "t/" + src(x).replace(/\//g, "_").replace(/\.\w+$/, "") + ".jpg";
 const FBT = `if(!this.dataset.f){this.dataset.f=1;this.src=this.dataset.full}else if(this.dataset.f==1){this.dataset.f=2;this.src=this.src.replace('/img/','/')}`;
 // رقم ثابت لكل موديل (لا يتغير إن أُضيفت موديلات أخرى)، يُستعمل في روابط المشاركة
+// نصوص قصيرة يغيّرها صاحب المحل من لوحة التحكم (المحتوى ← نصوص الأزرار والشارات)
+const LB_DEF = {"saleTab": "🛒 معروض للبيع", "saleCount": "قطعة جاهزة", "saleText": "قطع جاهزة موجودة في المعرض الآن، تستطيع شراءها واستلامها مباشرة.", "saleBadge": "متوفر للبيع", "galTab": "🖼️ من أعمالنا", "galCount": "عمل مُسلَّم", "galText": "نماذج فصّلناها وسلّمناها لزبائننا. أعجبك موديل؟ اطلب مثله بالمقاس واللون الذي تريد.", "doneBadge": "✓ سُلِّم لزبون", "likeBtn": "اطلب مثله", "offerBadge": "عرض خاص", "follow": "تابعنا:"};
+const LB = () => { const o = Object.assign({}, LB_DEF); for (const [k, v] of Object.entries(C.labels || {})) if (typeof v === "string" && v.trim()) o[k] = v.trim(); return o; };
 const pKey = p => (p.img || [""])[0] || p.videoFile || p.video || p.name || "";
 let pid = [];
 async function sha10(t){ try { const h = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(b => b.toString(16).padStart(2, "0")).join("").slice(0, 10); } catch(e) { return ""; } }
@@ -673,7 +676,7 @@ function renderPage(){
   const links = (C.contact.links||[]).filter(l => /^https:\/\//.test(l.url||""));
   const soc = links.map(l => { const t = SOC[l.type] ? l.type : "link", k = SOC[t]; return `<a class="s-${t}" href="${esc(l.url)}" target="_blank" rel="noopener" title="${esc(l.label || k[0])}"><svg viewBox="0 0 24 24" aria-hidden="true">${k[1]}</svg><span>${esc(l.label || k[0])}</span></a>`; }).join("");
   $("social").innerHTML = soc; $("social2").innerHTML = soc;
-  $("social3").innerHTML = links.length ? `<span class="lbl">تابعنا:</span>` + soc : "";
+  $("social3").innerHTML = links.length ? `<span class="lbl">${esc(LB().follow)}</span>` + soc : "";
   renderMap();
   applyLook(); applyDefaultTheme();
   const an = $("announce"), at = String((C.announce && C.announce.text) || "").trim();
@@ -688,8 +691,8 @@ function renderModes(){
   const fm = (C.ui && C.ui.firstMode) || "auto";
   if (!modeChosen) curMode = fm === "gallery" ? "gallery" : fm === "sale" && nSale ? "sale" : nSale ? "sale" : "gallery";
   $("modes").className = "modes";
-  $("modes").innerHTML = `<button type="button" data-m="sale" aria-pressed="${curMode==="sale"}">🛒 معروض للبيع<small>${nSale} قطعة جاهزة</small></button><button type="button" data-m="gallery" aria-pressed="${curMode==="gallery"}">🖼️ من أعمالنا<small>${nGal} عمل مُسلَّم</small></button>`;
-  txt("modeTxt", curMode === "sale" ? "قطع جاهزة موجودة في المعرض الآن، تستطيع شراءها واستلامها مباشرة." : "نماذج فصّلناها وسلّمناها لزبائننا. أعجبك موديل؟ اطلب مثله بالمقاس واللون الذي تريد.");
+  $("modes").innerHTML = `<button type="button" data-m="sale" aria-pressed="${curMode==="sale"}">${esc(LB().saleTab)}<small>${nSale} ${esc(LB().saleCount)}</small></button><button type="button" data-m="gallery" aria-pressed="${curMode==="gallery"}">${esc(LB().galTab)}<small>${nGal} ${esc(LB().galCount)}</small></button>`;
+  txt("modeTxt", curMode === "sale" ? LB().saleText : LB().galText);
 }
 function renderTabs(){
   renderModes();
@@ -702,14 +705,14 @@ function renderGrid(){
   $("grid").innerHTML = list.length ? list.map(p => {
     const n = products.indexOf(p), cn = catName(p.cat);
     return `<article class="card">
-      <button type="button" class="pic" data-n="${n}" aria-label="كبّر صور ${esc(p.name)}"><img loading="lazy" decoding="async" onerror="${FBT}" src="${esc(th(p.img[0]))}" data-full="${esc(src(p.img[0]))}" alt="${esc(p.name)}">${p.img.length>1?`<span class="cnt">${p.img.length} صور</span>`:""}${p.videoFile||p.video?`<span class="cnt vid">فيديو</span>`:""}${p.offer?`<span class="badge">عرض خاص</span>`:""}${isSale(p)?`<span class="sale">متوفر للبيع</span>`:`<span class="done">✓ سُلِّم لزبون</span>`}</button>
+      <button type="button" class="pic" data-n="${n}" aria-label="كبّر صور ${esc(p.name)}"><img loading="lazy" decoding="async" onerror="${FBT}" src="${esc(th(p.img[0]))}" data-full="${esc(src(p.img[0]))}" alt="${esc(p.name)}">${p.img.length>1?`<span class="cnt">${p.img.length} صور</span>`:""}${p.videoFile||p.video?`<span class="cnt vid">فيديو</span>`:""}${p.offer?`<span class="badge">${esc(LB().offerBadge)}</span>`:""}${isSale(p)?`<span class="sale">${esc(LB().saleBadge)}</span>`:`<span class="done">${esc(LB().doneBadge)}</span>`}</button>
       <div class="body">
         ${cn ? `<span class="tag">${esc(cn)}</span>` : ""}
         <h3>${esc(p.name)}</h3>
         <p>${esc(p.d)}</p>
         ${p.price && isSale(p) ? `<div class="price">${esc(p.price)}</div>` : ""}
         ${/^https:\/\//.test(p.video||"") ? `<a href="${esc(p.video)}" target="_blank" rel="noopener" style="font-weight:700;color:var(--wine)">شاهد الفيديو</a>` : ""}
-        <div class="acts"><a class="btn wa" href="${esc(wa(isSale(p) ? "مرحبًا، أودّ شراء: " + p.name + (cn ? " (" + cn + ")" : "") + (p.price ? " بسعر " + p.price : "") : "مرحبًا، أودّ تفصيل موديل مثل: " + p.name + (cn ? " (" + cn + ")" : "")))}" target="_blank" rel="noopener">${isSale(p) ? esc(C.products.orderBtn || "اطلبه الآن") : "اطلب مثله"}</a><button type="button" class="share" data-s="${n}" aria-label="مشاركة ${esc(p.name)}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2"/></svg></button></div>
+        <div class="acts"><a class="btn wa" href="${esc(wa(isSale(p) ? "مرحبًا، أودّ شراء: " + p.name + (cn ? " (" + cn + ")" : "") + (p.price ? " بسعر " + p.price : "") : "مرحبًا، أودّ تفصيل موديل مثل: " + p.name + (cn ? " (" + cn + ")" : "")))}" target="_blank" rel="noopener">${isSale(p) ? esc(C.products.orderBtn || "اطلبه الآن") : esc(LB().likeBtn)}</a><button type="button" class="share" data-s="${n}" aria-label="مشاركة ${esc(p.name)}"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="5" r="3" fill="currentColor"/><circle cx="6" cy="12" r="3" fill="currentColor"/><circle cx="18" cy="19" r="3" fill="currentColor"/><path d="M8.6 10.7l6.8-4M8.6 13.3l6.8 4" stroke="currentColor" stroke-width="2"/></svg></button></div>
       </div></article>`;
   }).join("") : `<p class="empty">${curCat !== "all" ? "لا توجد موديلات في هذا القسم حاليًا." : curMode === "sale" ? "لا توجد قطع معروضة للبيع حاليًا. تصفّح «من أعمالنا» واطلب مثل ما يعجبك، أو راسلنا لنعرف ما يتوفر اليوم." : "سنضيف صور أعمالنا قريبًا."}</p>`;
   reveal();
