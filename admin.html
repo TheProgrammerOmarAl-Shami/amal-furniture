@@ -170,7 +170,8 @@ details.sec[open]>summary::after{content:"−"}
 .lp-c b{display:block;font-size:15px}
 .lp-c em{display:inline-block;font-style:normal;background:var(--pa);color:#fff;padding:2px 12px;border-radius:calc(var(--pr) - 4px);font-size:13px;margin-top:4px}
 .pathBox{border:1px solid #e7e2da;border-radius:14px;padding:12px 14px;margin:12px 0}.pathNo{display:block;color:var(--acc,#8b5e3c);margin-bottom:4px}
-.rnPics{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.rnPics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+.rnTh{position:relative}.rnTh.main img{outline:3px solid var(--acc,#8b5e3c);outline-offset:-3px}.rnTh .first{position:absolute;top:6px;right:6px;background:var(--acc,#8b5e3c);color:#fff;font-size:12px;padding:2px 8px;border-radius:99px}.rnTh .x{position:absolute;top:4px;left:4px;width:32px;height:32px;border-radius:50%;border:0;background:#000a;color:#fff;font-size:15px}.rnTh .mk{position:absolute;bottom:6px;right:6px;left:6px;border:0;border-radius:8px;background:#fffe;font:600 12px Tajawal,sans-serif;padding:5px 2px;color:#333}
 .rnPics>div{display:flex;flex-direction:column;gap:6px;min-width:0}
 .rnPics img,.rnEmpty{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#f2efe9;display:grid;place-items:center;color:#999;font-size:13px}
 </style>
@@ -227,15 +228,23 @@ details.sec[open]>summary::after{content:"−"}
   <div id="edit" hidden>
     <h2 id="editTitle">موديل جديد</h2>
     <div class="box">
-      <div class="row" style="margin:0 0 6px"><button type="button" class="btn sec" id="aiBtn">✨ اكتب لي الاسم والوصف من الصورة</button></div>
-      <p class="hint" id="aiHint" style="margin-top:0">أضف صورة الموديل أولًا (في الأسفل)، ثم اضغط الزر.</p>
-      <label for="fName">اسم الموديل</label>
+      <div class="nr"><div class="row" style="margin:0 0 6px"><button type="button" class="btn sec" id="aiBtn">✨ اكتب لي الاسم والوصف من الصورة</button></div>
+      <p class="hint" id="aiHint" style="margin-top:0">أضف صورة الموديل أولًا (في الأسفل)، ثم اضغط الزر.</p></div>
+      <label for="fName" id="fNameLbl">اسم الموديل</label>
       <input id="fName" type="text" placeholder="مثلاً: زاوية مخمل رمادي">
       <label>نوع الموديل</label>
       <div class="row" style="gap:8px;margin-bottom:6px">
         <label class="chk" style="margin:0"><input type="radio" name="fKind" id="fSale" value="sale"> 🛒 معروض للبيع</label>
         <label class="chk" style="margin:0"><input type="radio" name="fKind" id="fGal" value="gallery"> 🖼️ من أعمالنا (مُسلَّم لزبون)</label>
+        <label class="chk" style="margin:0"><input type="radio" name="fKind" id="fReno" value="reno"> ♻️ تجديد (قبل وبعد)</label>
       </div>
+      <div id="renoBox" hidden>
+        <p class="hint" style="margin-top:0">صوّر «بعد» من نفس زاوية «قبل» ونفس المسافة، ليظهر الفرق بوضوح.</p>
+        <div class="rnPics" id="rnPics"></div>
+        <label for="rnNote">شو عملت؟</label>
+        <textarea id="rnNote" placeholder="مثلًا: تبديل قماش وإسفنج، 5 أيام"></textarea>
+      </div>
+      <div class="nr">
       <label for="fCat">القسم</label>
       <select id="fCat"></select>
       <div id="newCatBox" hidden style="display:flex;gap:8px;margin-top:8px">
@@ -267,8 +276,9 @@ details.sec[open]>summary::after{content:"−"}
         <span id="vidName" class="hint"></span>
         <button class="btn sec" id="vidDel" type="button" hidden>أزل الفيديو</button>
       </div>
+      </div>
       <input id="heroFile" type="file" accept="image/*" hidden>
-      <input id="renoFile" type="file" accept="image/*" hidden>
+      <input id="renoFile" type="file" accept="image/*" multiple hidden>
       <input id="fVid" type="file" accept="video/mp4,video/webm,video/*" hidden>
       <div class="row">
         <button class="btn" id="saveBtn">حفظ ونشر</button>
@@ -429,6 +439,12 @@ function renderList(){
     <div class="t"><b>${esc(p.name)}</b><span>${esc((cats().find(c=>c.id===p.cat)||{name:""}).name)} · ${(p.img||[]).length} صور${p.video||p.videoFile?" · فيديو":""}${p.sale===true?" · 🛒 للبيع":" · 🖼️ معرض"}${p.offer?" · عرض خاص":""}${p.price?" · "+esc(p.price):""}</span></div>
     <div class="a"><button data-a="up" data-i="${i}" aria-label="إلى الأعلى" ${i?"":"disabled"}>▲</button><button data-a="share" data-i="${i}">📣 انشر</button><button data-a="edit" data-i="${i}">تعديل</button><button data-a="del" data-i="${i}">حذف</button></div>
   </div>`).join("") : `<p class="hint">لا توجد موديلات بعد. اضغط "موديل جديد".</p>`;
+  const rn = (C.reno && C.reno.items) || [];
+  $("items").insertAdjacentHTML("afterbegin", rn.map((r,i) => `<div class="item">
+    <img src="${esc(renoUrl(r.after || r.before))}" alt="">
+    <div class="t"><b>${esc(r.name || r.note || "تجديد طقم")}</b><span>♻️ تجديد · ${(r.befores||[r.before]).filter(Boolean).length} قبل · ${(r.afters||[r.after]).filter(Boolean).length} بعد</span></div>
+    <div class="a"><button data-ra="up" data-i="${i}" aria-label="إلى الأعلى" ${i?"":"disabled"}>▲</button>${r.share ? `<button data-rnshare="${i}">📣 انشر</button>` : ""}<button data-ra="edit" data-i="${i}">تعديل</button><button data-ra="del" data-i="${i}">حذف</button></div>
+  </div>`).join(""));
 }
 function renderImgs(){
   $("fImgs").innerHTML = imgs.map((m,i) => `<div><img src="${esc(m.url || imgSrc(m.path))}" onerror="${m.url?"":fallback}" alt=""><button data-i="${i}" aria-label="أزل الصورة">✕</button>${i===0?'<span class="first">الرئيسية</span>':""}</div>`).join("")
@@ -443,7 +459,60 @@ function openEdit(i){
   $("editTitle").textContent = i >= 0 ? "تعديل: " + p.name : "موديل جديد";
   $("fName").value = p.name || ""; fillCats(); $("fCat").value = p.cat || (cats()[0]||{}).id || ""; $("fD").value = p.d || ""; $("fVideo").value = p.video || ""; $("fPrice").value = p.price || ""; $("fOffer").checked = !!p.offer; (i >= 0 && p.sale !== true ? $("fGal") : $("fSale")).checked = true;
   imgs = (p.img||[]).map(path => ({path})); $("bgUndo").hidden = true; vid = p.videoFile ? {path: p.videoFile} : null;
-  renderImgs(); renderVid(); show("edit");
+  renderImgs(); renderVid(); renoEditing = -1; rnDraft = {before: [], after: []}; kindUI(i >= 0 ? "product" : "new"); show("edit");
+}
+// نوع «تجديد»: صورتا قبل وبعد بدل الصور العادية، ويُحفظ في قسم التجديد
+let renoEditing = -1, rnDraft = {};
+function kindUI(mode){
+  if (mode) { $("fSale").parentNode.hidden = $("fGal").parentNode.hidden = mode === "reno"; $("fReno").parentNode.hidden = mode === "product"; }
+  const r = $("fReno").checked;
+  document.querySelectorAll("#edit .nr").forEach(e => e.hidden = r); $("renoBox").hidden = !r;
+  $("fNameLbl").textContent = r ? "عنوان قصير (اختياري)" : "اسم الموديل";
+  $("fName").placeholder = r ? "مثلًا: تجديد طقم زاوية" : "مثلاً: زاوية مخمل رمادي";
+  if (r) rnRender();
+}
+function rnRender(){
+  $("rnPics").innerHTML = ["before","after"].map(k => { const L = rnDraft[k] || []; return `<div class="rnSide"><b>${k==="before"?"قبل":"بعد"} <small>(${L.length})</small></b>${L.map((v,n) => `<div class="rnTh${n?"":" main"}"><img src="${esc(v.url || renoUrl(v.path))}" alt="">${n ? `<button type="button" data-rm="${k}" data-n="${n}" class="mk">اجعلها الرئيسية</button>` : `<span class="first">الرئيسية</span>`}<button type="button" data-rx="${k}" data-n="${n}" class="x" aria-label="أزل الصورة">✕</button></div>`).join("")}<button type="button" class="btn sec" data-rk="${k}">+ صور ${k==="before"?"قبل":"بعد"}</button></div>`; }).join("");
+}
+function openReno(i){
+  openEdit(-1); renoEditing = i; const r = i >= 0 ? C.reno.items[i] : {};
+  $("editTitle").textContent = i >= 0 ? "تعديل تجديد" : "تجديد جديد";
+  $("fName").value = r.name || ""; $("rnNote").value = r.note || "";
+  const L = (arr, one) => ((arr && arr.length) ? arr : [one]).filter(Boolean).map(path => ({path}));
+  rnDraft = {before: L(r.befores, r.before), after: L(r.afters, r.after)};
+  $("fReno").checked = true; kindUI(i >= 0 ? "reno" : "new");
+}
+async function saveReno(){
+  if (!(rnDraft.before||[]).length || !(rnDraft.after||[]).length) return toast("أضف صورة «قبل» وصورة «بعد» على الأقل", 4000);
+  const btn = $("saveBtn"); btn.disabled = true;
+  try {
+    const out = {name: $("fName").value.trim(), note: $("rnNote").value.trim()};
+    for (const k of ["before","after"]) {
+      const paths = [];
+      for (const [n, v] of rnDraft[k].entries()) {
+        if (v.blob) { toast(`جارٍ رفع صور ${k==="before"?"قبل":"بعد"} (${n+1}/${rnDraft[k].length})…`, 0); const p = "img/reno/" + stamp() + "-" + k[0] + ".jpg"; await put(p, await blobB64(v.blob), "تجديد: صورة " + (k==="before"?"قبل":"بعد")); renoLocal[p] = v.url; v.path = p; delete v.blob; }
+        paths.push(v.path);
+      }
+      out[k] = paths[0]; out[k + "s"] = paths;
+    }
+    const old = renoEditing >= 0 ? C.reno.items[renoEditing] : null, key = [out.before, out.after, out.note, C.brand, C.contact.phone].join("|");
+    if (old && old.share && old.shareKey === key) { out.share = old.share; out.shareKey = key; }
+    else { toast("جارٍ تجهيز صورة قبل وبعد للنشر…", 0); try { const sp = "img/reno/" + stamp() + "-share.jpg", sb2 = await renoShareImg(out); await put(sp, await blobB64(sb2), "تجديد: صورة للنشر"); renoLocal[sp] = URL.createObjectURL(sb2); out.share = sp; out.shareKey = key; } catch(err) {} }
+    toast("جارٍ الحفظ…", 0);
+    const cur = await getJson("site.json"), remote = cur.data || JSON.parse(JSON.stringify(C));
+    remote.reno = Object.assign({}, C.reno, remote.reno || {}); const arr = Array.isArray(remote.reno.items) ? remote.reno.items : [];
+    if (renoEditing >= 0 && arr[renoEditing]) arr[renoEditing] = out; else arr.unshift(out);
+    remote.reno.items = arr; if (remote.sections) remote.sections.reno = remote.sections.reno !== false;
+    const r = await put("site.json", b64enc(JSON.stringify(remote, null, 2) + "\n"), (renoEditing >= 0 ? "تعديل تجديد" : "إضافة تجديد") + (out.name ? ": " + out.name : ""), cur.sha); cSha = r.content.sha;
+    C.reno.items = arr; renderList(); renderCfg(); show("list");
+    toast("تم ✅ سيظهر في قسم التجديد على الموقع خلال دقيقة أو دقيقتين", 6000);
+  } catch(err) { toast("لم يُحفظ. تحقق من الإنترنت وحاول مرة أخرى.", 6000); }
+  finally { btn.disabled = false; }
+}
+async function saveRenoList(msg){
+  const cur = await getJson("site.json"), remote = cur.data || JSON.parse(JSON.stringify(C));
+  remote.reno = Object.assign({}, C.reno, remote.reno || {}); remote.reno.items = C.reno.items;
+  const r = await put("site.json", b64enc(JSON.stringify(remote, null, 2) + "\n"), msg, cur.sha); cSha = r.content.sha;
 }
 
 function applyAdminLook(){ const a = C.look && /^#[0-9a-f]{6}$/i.test(C.look.accent||"") ? C.look.accent : "#8b5e3c"; document.documentElement.style.setProperty("--acc", a); }
@@ -553,9 +622,8 @@ function renderCfg(){
     <p class="hint">اترك الخانة فارغة لتبقى الكلمة الأصلية الظاهرة بلون خفيف.</p>
     ${inp("labels.saleTab","زر قسم البيع","🛒 معروض للبيع")}${inp("labels.saleCount","بعد عدد القطع المعروضة","قطعة جاهزة")}${inp("labels.saleText","شرح قسم البيع","قطع جاهزة موجودة في المعرض الآن، تستطيع شراءها واستلامها مباشرة.","textarea")}${inp("labels.saleBadge","شارة القطعة المعروضة للبيع","متوفر للبيع")}${inp("labels.galTab","زر قسم الأعمال","🖼️ من أعمالنا")}${inp("labels.galCount","بعد عدد الأعمال","عمل مُسلَّم")}${inp("labels.galText","شرح قسم الأعمال","نماذج فصّلناها وسلّمناها لزبائننا. أعجبك موديل؟ اطلب مثله بالمقاس واللون الذي تريد.","textarea")}${inp("labels.doneBadge","شارة العمل المُسلَّم","✓ سُلِّم لزبون")}${inp("labels.likeBtn","زر الطلب على الأعمال","اطلب مثله")}${inp("labels.offerBadge","شارة العرض الخاص","عرض خاص")}${inp("labels.follow","قبل أزرار التواصل الاجتماعي","تابعنا:")}
     <h3>تجديد الأطقم (قبل وبعد)</h3>
-    <p class="hint">لكل تجديد: صورة قبل وصورة بعد من نفس الزاوية. يظهر القسم للزبائن فقط عند إضافة تجديد واحد فيه الصورتان. بعد «حفظ ونشر» يظهر تحت كل تجديد زر لنشر صورة قبل وبعد جاهزة.</p>
+    <p class="hint">لكل تجديد: صورة قبل وصورة بعد من نفس الزاوية. لإضافة تجديد: تبويب 🛋️ الموديلات ← «+ موديل جديد» ← اختر «♻️ تجديد». يظهر القسم للزبائن عند إضافة أول تجديد. هنا تغيّر العنوان والنصوص فقط.</p>
     ${inp("reno.title","العنوان")}${inp("reno.text","النص تحت العنوان","","textarea")}${inp("reno.button","نص زر واتساب","جدّد طقمك")}
-    ${list("reno.items","الأعمال", (p,it,i) => `<div class="rnPics">${["before","after"].map(k => `<div><b>${k==="before"?"قبل":"بعد"}</b>${it[k] ? `<img src="${esc(renoUrl(it[k]))}" alt="">` : `<span class="rnEmpty">لا صورة</span>`}<button type="button" class="btn sec" data-reno="${k}" data-i="${i}">${it[k]?"تغيير":"اختر صورة"}</button></div>`).join("")}</div>${rIn(p+".note","شو عملت؟ مثلًا: تبديل قماش وإسفنج، 5 أيام")}${it.share ? `<button type="button" class="btn sec" data-rnshare="${i}">📤 انشر صورة قبل وبعد</button>` : ""}`, {before:"", after:"", note:""}, "إضافة تجديد")}
     <h3>فئات الأسعار</h3>
     <p class="hint">يظهر هذا القسم للزبائن فقط عندما تضيف فئة واحدة على الأقل.</p>
     ${inp("prices.title","العنوان")}${inp("prices.text","النص تحت العنوان","","textarea")}${inp("prices.currency","العملة","ل.س")}
@@ -1146,9 +1214,25 @@ $("spSave").addEventListener("click", async () => {
   finally { b.disabled = false; }
 });
 $("addBtn").addEventListener("click", () => openEdit(-1));
+for (const id of ["fSale","fGal","fReno"]) $(id).addEventListener("change", () => { if ($("fReno").checked && renoEditing < 0 && !(rnDraft.before||[]).length && !(rnDraft.after||[]).length) rnDraft = {before: [], after: []}; kindUI(); });
+$("rnPics").addEventListener("click", e => {
+  const x = e.target.closest("[data-rx]"); if (x) { rnDraft[x.dataset.rx].splice(+x.dataset.n, 1); return rnRender(); }
+  const m = e.target.closest("[data-rm]"); if (m) { const L = rnDraft[m.dataset.rm], [v] = L.splice(+m.dataset.n, 1); L.unshift(v); return rnRender(); }
+  const b = e.target.closest("[data-rk]"); if (!b) return; renoPick = {k: b.dataset.rk, form: true}; $("renoFile").value = ""; $("renoFile").click(); });
 $("cancelBtn").addEventListener("click", () => show("list"));
 $("items").addEventListener("click", async e => {
   const b = e.target.closest("button"); if (!b) return; const i = +b.dataset.i;
+  if (b.dataset.ra) {
+    const arr = C.reno.items;
+    if (b.dataset.ra === "edit") return openReno(i);
+    if (b.dataset.ra === "up" && i > 0) { [arr[i-1], arr[i]] = [arr[i], arr[i-1]]; renderList(); try { await saveRenoList("ترتيب التجديدات"); toast("حُفظ الترتيب"); } catch(err){ toast("لم يُحفظ، حدّث الصفحة وحاول مجددًا"); } return; }
+    if (b.dataset.ra === "del") {
+      if (b.dataset.sure !== "1") { b.dataset.sure = "1"; b.textContent = "متأكد؟"; b.style.background="#b3261e"; b.style.color="#fff"; setTimeout(()=>{ if(b.isConnected){ b.dataset.sure=""; b.textContent="حذف"; b.style.background=""; b.style.color=""; } }, 4000); return; }
+      arr.splice(i,1); renderList();
+      try { await saveRenoList("حذف تجديد"); toast("حُذف التجديد"); } catch(err){ toast("لم يُحذف، حدّث الصفحة وحاول مجددًا"); }
+    }
+    return;
+  }
   if (b.dataset.a === "edit") return openEdit(i);
   if (b.dataset.a === "share") return openShare(i);
   if (b.dataset.a === "up" && i > 0) { [products[i-1], products[i]] = [products[i], products[i-1]]; renderList(); try { await saveProducts("ترتيب الموديلات"); toast("حُفظ الترتيب"); } catch(err){ toast("لم يُحفظ، حدّث الصفحة وحاول مجددًا"); } return; }
@@ -1202,9 +1286,7 @@ async function renoShareImg(it){
   return new Promise(r => c.toBlob(r, "image/jpeg", 0.88));
 }
 let renoPick = null;
-$("content").addEventListener("click", async e => {
-  const pb = e.target.closest("[data-reno]");
-  if (pb) { renoPick = {k: pb.dataset.reno, i: +pb.dataset.i}; $("renoFile").value = ""; $("renoFile").click(); return; }
+document.addEventListener("click", async e => {
   const sb = e.target.closest("[data-rnshare]"); if (!sb) return;
   const it = (C.reno.items||[])[+sb.dataset.rnshare]; if (!it || !it.share) return;
   const text = `${it.note ? it.note + "\n" : ""}قبل وبعد التجديد عند ${C.brand || "مفروشات الأمل"} ✨\nجدّد طقمك القديم، راسلنا: https://wa.me/${String(C.contact.phone||"").replace(/\D/g,"")}\n${siteBase()}`;
@@ -1217,18 +1299,10 @@ $("content").addEventListener("click", async e => {
   } catch(err) { if (!err || err.name !== "AbortError") toast("تعذّرت المشاركة، حاول مرة أخرى.", 5000); }
 });
 $("renoFile").addEventListener("change", async e => {
-  const f = e.target.files[0]; if (!f || !renoPick) return;
-  const {k, i} = renoPick, it = C.reno.items[i]; if (!it) return;
-  try {
-    toast("جارٍ رفع الصورة…", 0);
-    const p = "img/reno/" + stamp() + "-" + (k === "before" ? "b" : "a") + ".jpg";
-    const jb = await fitJpeg(f, 1400);
-    await put(p, await blobB64(jb), "تجديد: صورة " + (k === "before" ? "قبل" : "بعد")); renoLocal[p] = URL.createObjectURL(jb);
-    it[k] = p;
-    if (it.share) { delete it.share; delete it.shareKey; } // تُصنع صورة النشر من جديد عند الحفظ
-    const y = scrollY; renderCfg(); scrollTo(0, y);
-    toast(it.before && it.after ? "تم ✅ اضغط «حفظ ونشر» بالأسفل ليظهر على الموقع." : "تم ✅ أضف الصورة الثانية الآن.", 6000);
-  } catch(err) { toast("لم تُرفع الصورة. تحقق من الإنترنت وحاول مرة أخرى.", 6000); }
+  if (!e.target.files.length || !renoPick) return;
+  const files = [...e.target.files], k = renoPick.k; rnDraft[k] = rnDraft[k] || [];
+  for (const file of files) { try { toast("جارٍ تجهيز الصور…", 0); const blob = await fitJpeg(file, 1400); rnDraft[k].push({blob, url: URL.createObjectURL(blob)}); rnRender(); } catch(err) { toast("تعذّرت قراءة صورة: " + file.name, 4000); } }
+  toast((rnDraft.before||[]).length && (rnDraft.after||[]).length ? "جاهز ✅ اضغط «حفظ ونشر»." : "تم ✅ أضف صور الجهة الثانية.", 4000);
 });
 $("heroFile").addEventListener("change", async e => {
   const f = e.target.files[0]; e.target.value = ""; if (!f) return;
@@ -1241,6 +1315,7 @@ $("vidDel").addEventListener("click", () => { vid = null; renderVid(); });
 $("fVid").addEventListener("change", e => { const f = e.target.files[0]; e.target.value = ""; if (!f) return; if (f.size > 25*1024*1024) return toast("الفيديو أكبر من 25 ميغابايت. ارفعه على يوتيوب أو فيسبوك وضع رابطه.", 6000); vid = {file: f}; renderVid(); });
 
 $("saveBtn").addEventListener("click", async () => {
+  if ($("fReno").checked) return saveReno();
   const name = $("fName").value.trim();
   if (!name) return toast("اكتب اسم الموديل");
   if (!imgs.length) return toast("أضف صورة واحدة على الأقل");
