@@ -278,22 +278,6 @@
     "title": "تجديد الأطقم القديمة",
     "text": "نجدّد طقمك القديم ليرجع كالجديد. اضغط على الصور لترى كل صور قبل وبعد.",
     "button": "جدّد طقمك",
-    "items": [
-      {
-        "name": "تجديد طقم",
-        "note": "تم تبديل القماش وتدعيم الاسفنج",
-        "before": "img/reno/my8eathvnvja-b.jpg",
-        "befores": [
-          "img/reno/my8eathvnvja-b.jpg"
-        ],
-        "after": "img/reno/my8eavi2socm-a.jpg",
-        "afters": [
-          "img/reno/my8eavi2socm-a.jpg",
-          "img/reno/my8eax2m9ggg-a.jpg"
-        ],
-        "share": "img/reno/my8eaypo5g07-share.jpg",
-        "shareKey": "img/reno/my8eathvnvja-b.jpg|img/reno/my8eavi2socm-a.jpg|تم تبديل القماش وتدعيم الاسفنج|مفروشات الأمل|963959219308"
-      }
-    ]
+    "items": []
   }
 }
